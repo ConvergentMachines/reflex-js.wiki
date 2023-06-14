@@ -1,3 +1,7 @@
+**[Project](https://github.com/webqit/subscript) • [Motivation](https://github.com/webqit/subscript#motivation) • [Overview](https://github.com/webqit/subscript#an-overview) • [Polyfill](https://github.com/webqit/subscript#the-polyfill) • [Discusions](https://github.com/webqit/subscript/discussions) • [Issues](https://github.com/webqit/subscript/issues)**
+
+## Description
+
 Contract Functions are a proposed new type of JavaScript function that gives us a reactive programming context in JavaScript, where every logic expressed is maintained as a "contract" throughout the lifetime of the program! They enable a form of reactivity that is *driven by the language itself* - drawn on literal JavaScript constructs and their intrinsic dependency graph, and translating to the same runtime semantics of the language!
 
 ### Formal Syntax
