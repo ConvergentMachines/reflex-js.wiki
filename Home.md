@@ -205,6 +205,10 @@ function** ui() {
 }
 ```
 
+```js
+let [ returnValue, reflect ] = ui();
+```
+
 It turns out, it's the same mental model you would have drawn as you set out to think about your code! And that's the whole algorithm around change propagation: **being just how anyone would *predict* it**!
 
 Plus, there's a hunble brag: that "pixel-perfect" level of fine-grained reactivity that the same algorithm translates to - which you could never model manually; that precision that means *no more*, *no less* performance - which you could never achieve with manual optimization; yet, all without working for it!
