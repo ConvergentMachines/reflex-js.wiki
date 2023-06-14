@@ -671,3 +671,85 @@ calculate();
 Above, a side effect happens whenever `sum()` is called: `callCount` is updated. Although the `console.log()` expression isn't directly dependent on the `result = sum()` expression, it is directly dependent on the side effect - `callCount`.
 
 So, on getting the `result = sum()` expression to re-execute, to reflect an update to `score`, the side effect happens, and thus, the `console.log()` expression re-executes, to reflect that.
+
+## API
+
+### `ContractFunction`
+
+`ContractFunction` is a one-to-one implementation of the [JavaScript Function constructor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/Function).
+
+```js
+// Statically
+let contractFunction = ContractFunction( functionBody );
+let contractFunction = ContractFunction( arg1, functionBody );
+let contractFunction = ContractFunction( arg1, ... argN, functionBody );
+
+// With the new operator
+let contractFunction = new ContractFunction( functionBody );
+let contractFunction = new ContractFunction( arg1, functionBody );
+let contractFunction = new ContractFunction( arg1, ... argN, functionBody );
+```
+
+#### Parameters
+
+##### `arg1`, ... `argN`
+
+Names to be used by the function as formal argument names. Each must be a string that corresponds to a valid JavaScript parameter (any of plain identifier, rest parameter, or destructured parameter, optionally with a default), or a list of such strings separated with commas.
+
+##### `functionBody`
+
+A string that represents the function body.
+
+##### Return Value
+
+A regular `Function` object; or where the `await` keyword was used within `functionBody`: an `async function` object.
+
+```js
+// Create a regular function - sum
+let sum = ContractFunction( 'a', 'b', 'return a + b;' );
+
+// Call the returned sum function and log the result
+console.log( sum( 10, 2 ) ); // 12
+```
+
+```js
+// Create an async function - sum
+let sum = ContractFunction( 'a', 'b', 'return a + await b;' );
+
+// Call the returned sum function and log the result
+sum( 10, 2 ).then( result => {
+    console.log( result ); // 12
+} );
+```
+
+#### The `this` Binding
+
+Functions returned by `ContractFunction` are standard functions that can have their own [this](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this) binding at call time.
+
+```js
+// Create a function - colorSwitch - that sets a DOM element's color
+let colorSwitch = ContractFunction( 'color', 'this.style.color = color;' );
+
+// Call colorSwitch, with document.body as it's this binding
+let element = document.body;
+colorSwitch.call( element, 'red' );
+```
+
+But, where the this binding is undefined at call time, the this binding of the ContractFunction itself is used. This lets us have a default this binding at creation time.
+
+```js
+// Create the same colorSwitch, this time, with a this binding that can be used at call time
+let element = document.body;
+let colorSwitch = ContractFunction.call( element, 'color', 'this.style.color = color;' );
+
+// Call colorSwitch, without a this binding
+colorSwitch( 'red' );
+colorSwitch.call( undefined, 'red' );
+
+// Call colorSwitch, with a different this binding
+let h1Element = document.getElementById( 'h1' );
+colorSwitch.call( h1Element, 'red' );
+```
+
+### `ContractFunction.inspect()`
+
