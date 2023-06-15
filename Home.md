@@ -1,4 +1,4 @@
-# Contract Functions
+# Contract Functions Docs
 
 **[Project](https://github.com/webqit/subscript) • [Motivation](https://github.com/webqit/subscript#motivation) • [Overview](https://github.com/webqit/subscript#an-overview) • [Polyfill](https://github.com/webqit/subscript#the-polyfill) • [Discusions](https://github.com/webqit/subscript/discussions) • [Issues](https://github.com/webqit/subscript/issues)**
 
