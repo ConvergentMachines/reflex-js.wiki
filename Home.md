@@ -2,7 +2,7 @@
 
 ## Description
 
-Contract Functions are a proposed new type of JavaScript function that gives us a reactive programming context in JavaScript, where every logic expressed is maintained as a "contract" throughout the lifetime of the program! They enable a form of reactivity that is *driven by the language itself* - drawn on literal JavaScript constructs and their intrinsic dependency graph, and translating to the same runtime semantics of the language!
+Contract Functions are a proposed new type of JavaScript function that enable fine-grained Reactive Programming in the *imperative* form and *linear* flow of the language, where every logic expressed is maintained as a "contract" throughout the lifetime of the program!
 
 ### Formal Syntax
 
@@ -48,6 +48,12 @@ class Object {
     // Function body
   }
 }
+```
+
+```js
+// As function constructor
+let contractFunction = ContractFunction( functionBody );
+let contractFunction = ContractFunction( arg1, ... argN, functionBody );
 ```
 
 </details>
@@ -177,7 +183,7 @@ Reactivity exists with Contract Functions where there are dependencies "up" the 
 
 `└─` is *propagated into* function, then *self-propagates down* `─┐`
 
-Within the function body itself is *self-propagation* all the way, going "top-down" the scope, but re-running only those expressions that depend on the specific change, and rippling down the dependency graph!
+Changes within the function body itself is *self-propagation* all the way, going "top-down" the scope, but re-running only those expressions that depend on the specific change, and rippling down the dependency graph!
 
 Below is a good way to see that: a Contract Function having `score` as an external dependency, with lines having been drawn to show the dependency graph for that variable, or, in other words, the deterministic update path for that dependency:
 
@@ -355,7 +361,7 @@ reflect('alternateExpr');
 
 Being each a contract of their own, individual expressions within each branch of a conditional construct can reflect their own dependencies in isolation. This time, this is subject to when the "memoized" state of the conditional construct is “truthy" for the branch!
 
-<details><summary>Show Example</summary>
+<details><summary>Example</summary>
 
 In the nested "if" construct below...
 
@@ -458,7 +464,7 @@ reflect('iteratee');
 
 Being each a contract of their own, individual expressions in the body of a loop can reflect their own dependencies in isolation. Here, refelction happens statically in the "already-made" iterations of the loop - meaning, without the loop itself ever knowing.
 
-<details><summary>Show Example</summary>
+<details><summary>Example</summary>
 
 In the loop below...
 
@@ -493,7 +499,7 @@ Now, each entry in `targetItems` gets updated with prefixed values.
 
 A “for … of, for … in" loop further has the unique characteristic where each iteration of the loop is bound to the corresponding key in `iteratee`. An update to the value of a key in `iteratee` will be reflected by the specific "already-made" iteration bound to that key - meaning, without the loop itself ever knowing.
 
-<details><summary>Show Example</summary>
+<details><summary>Example</summary>
 
 In the loop below...
 
@@ -553,7 +559,7 @@ Current iteration index is: 2, and name is: 'new three'.
 
 Fine-grained reflections observe `break` and `continue` statements, even when these redirect control to a parent block using labels.
 
-<details><summary>Show Example</summary>
+<details><summary>Example</summary>
 
 ```js
 let  entries = { one: { name: 'one' }, two: { name: 'two' } };
@@ -702,7 +708,7 @@ A string that represents the function body.
 
 ##### Return Value
 
-A regular `Function` object; or where the `await` keyword was used within `functionBody`: an `async function` object.
+A regular `Function` object; but where the `await` keyword was used within `functionBody`, an `async function` object. (See [async mode](#async-mode).)
 
 ```js
 // Create a regular function - sum
@@ -710,16 +716,6 @@ let sum = ContractFunction( 'a', 'b', 'return a + b;' );
 
 // Call the returned sum function and log the result
 console.log( sum( 10, 2 ) ); // 12
-```
-
-```js
-// Create an async function - sum
-let sum = ContractFunction( 'a', 'b', 'return a + await b;' );
-
-// Call the returned sum function and log the result
-sum( 10, 2 ).then( result => {
-    console.log( result ); // 12
-} );
 ```
 
 #### The `this` Binding
@@ -751,5 +747,65 @@ let h1Element = document.getElementById( 'h1' );
 colorSwitch.call( h1Element, 'red' );
 ```
 
+#### Async Mode
+
+Contract Functions can be used as an [async function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function) where the `await` keyword is permitted within the function body. It thus supports the `async` keyword:
+
+```js
+async function** calculate() {
+  // await expression
+}
+```
+
+For the `ContractFunction` constructor, this is automatic where the function body has a top-level `await` keyword:
+
+```js
+// Create an async function - sum
+let sum = ContractFunction( 'a', 'b', 'return a + await b;' );
+
+// Call the returned sum function and log the result
+sum(10, 2).then(([ result, reflect ]) => {
+    console.log( result ); // 12
+});
+
+// Alternatively...
+let [ result, reflect ] = await sum(10, 2);
+console.log( result ); // 12
+```
+
+But it can also be forced into an async function programmatically - using the `options.runtimeParams.async` parameter:
+
+```js
+let sum = ContractFunction( source, { runtimeParams: { async: true }, } );
+```
+
 ### `ContractFunction.inspect()`
 
+The `ContractFunction.inspect()` static method provides a way to access certain compiler analysis of a specific `ContractFunction` object, along with some additional meta information. These become useful for tooling around Contract Functions.
+
+This method accepts the specific `ContractFunction` object along with a keyword of what to inspect, which typically is `properties`:
+
+
+```js
+// External dependency
+globalThis.externalVar = 10;
+
+// Initial run
+let sum = ContractFunction( `a`, `b`, `return a + b + externalVar;` );
+const properties = ContractFunction.inspect(sum, 'properties');
+console.log(properties);
+```
+
+<details><summary>Console</summary>
+
+| name   | length | sideEffects | dependencies    | toString   |
+| ------ | ------ | ----------- | --------------- | ---------- |
+| *null* | `2`    | `false`     | [ `externalVar` ] <function> |
+
+</details>
+
+If the given `ContractFunction` object is an [*async*](#async-mode) function, `.inspect()` will return a promise:
+
+```js
+const properties = await ContractFunction.inspect(sum, 'properties');
+```
