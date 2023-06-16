@@ -1,14 +1,14 @@
-# Contract Functions Docs
+# Reflex Functions Docs
 
-**[Project](https://github.com/webqit/subscript) • [Motivation](https://github.com/webqit/subscript#motivation) • [Overview](https://github.com/webqit/subscript#an-overview) • [Polyfill](https://github.com/webqit/subscript#the-polyfill) • [Discusions](https://github.com/webqit/subscript/discussions) • [Issues](https://github.com/webqit/subscript/issues)**
+**[Project](https://github.com/webqit/reflex-functions) • [Motivation](https://github.com/webqit/reflex-functions#motivation) • [Overview](https://github.com/webqit/reflex-functions#an-overview) • [Polyfill](https://github.com/webqit/reflex-functions#the-polyfill) • [Discusions](https://github.com/webqit/reflex-functions/discussions) • [Issues](https://github.com/webqit/reflex-functions/issues)**
 
 ## Description
 
-Contract Functions are a proposed new type of JavaScript function that enable fine-grained Reactive Programming in the *imperative* form and *linear* flow of the language, where every logic expressed is maintained as a "contract" throughout the lifetime of the program!
+Reflex Functions are a proposed new type of JavaScript function that enable fine-grained Reactive Programming in the *imperative* form and *linear* flow of the language, where every logic expressed is maintained as a "contract" throughout the lifetime of the program!
 
 ### Formal Syntax
 
-Contract Functions have a distinguishing syntax: a double star notation.
+Reflex Functions have a distinguishing syntax: a double star notation.
 
 ```js
 function** calculate() {
@@ -54,8 +54,8 @@ class Object {
 
 ```js
 // As function constructor
-let contractFunction = ContractFunction( functionBody );
-let contractFunction = ContractFunction( arg1, ... argN, functionBody );
+let reflexFunction = ReflexFunction( functionBody );
+let reflexFunction = ReflexFunction( arg1, ... argN, functionBody );
 ```
 
 </details>
@@ -97,7 +97,7 @@ let returnValue1 = calculate(2);
 calculate.thread(...references);
 ```
 
-But Contract Functions are stateful and the reflection mechanism needs to be associated with the internal state created on each instance!
+But Reflex Functions are stateful and the reflection mechanism needs to be associated with the internal state created on each instance!
 
 ```js
 let [ returnValue2, reflect2 ] = calculate(4);
@@ -179,7 +179,7 @@ console.log(returnValue);
 
 ### Change Propagation
 
-Reactivity exists with Contract Functions where there are dependencies "up" the scope to respond to! And here's the mental model for that:
+Reactivity exists with Reflex Functions where there are dependencies "up" the scope to respond to! And here's the mental model for that:
 
 `┌─` a change *happens outside* function scope
 
@@ -187,7 +187,7 @@ Reactivity exists with Contract Functions where there are dependencies "up" the 
 
 Changes within the function body itself is *self-propagation* all the way, going "top-down" the scope, but re-running only those expressions that depend on the specific change, and rippling down the dependency graph!
 
-Below is a good way to see that: a Contract Function having `score` as an external dependency, with lines having been drawn to show the dependency graph for that variable, or, in other words, the deterministic update path for that dependency:
+Below is a good way to see that: a Reflex Function having `score` as an external dependency, with lines having been drawn to show the dependency graph for that variable, or, in other words, the deterministic update path for that dependency:
 
 ```js
 let score = 40;
@@ -227,7 +227,7 @@ Plus, there's a hunble brag: that "pixel-perfect" level of fine-grained reactivi
 
 ### Heuristics
 
-Contract Functions are designed to rather "understand" your code - using good compile-time (and a bit of runtime) heuristics - than impose constraints over how you write your code. This lets us enjoy the full range of language features without “loosing" reactivity!
+Reflex Functions are designed to rather "understand" your code - using good compile-time (and a bit of runtime) heuristics - than impose constraints over how you write your code. This lets us enjoy the full range of language features without “loosing" reactivity!
 
 For example, expressions that reference deep object properties are bound to updates that actually happen along those specific paths:
 
@@ -266,11 +266,11 @@ let { username, profile: { [ profileProp ]: avatarUrl } } = candidate;
 
 ### Flow Control
 
-Contract Functions treat conditional expressions and loops as contract. And these are able to reflect updates to their dependencies in granular details.
+Reflex Functions treat conditional expressions and loops as contract. And these are able to reflect updates to their dependencies in granular details.
 
 #### Conditionals
 
-"If/else" statements are bound to references in their "test" expression - `testExpr` - and an update to those dependencies is reflected via a re-run of the whole block. Nested "if/else" statements reflect their own dependencies in isolation, but subject to when the state of the parent condition is truthy for the branch they are nested in:
+"If/else" statements are bound to references in their "test" expression - `testExpr` - and an update to those dependencies is reflected via a re-run of the whole construct. Nested "if/else" statements reflect their own dependencies in isolation, but subject to when the state of the parent condition is truthy for the branch they are nested in:
 
 ```js
 //┌────<─┬┬─>──────────────────────┐
@@ -299,7 +299,7 @@ reflect('testExpr2');
 
 </details>
 
-"Switch" statements are bound to references in their "switch/case" expressions - `operandExpr`, `caseExpr` - and an update to those dependencies is reflected via a re-run of the whole block:
+"Switch" statements are bound to references in their "switch/case" expressions - `operandExpr`, `caseExpr` - and an update to those dependencies is reflected via a re-run of the whole construct:
 
 ```js
 //┌──────<─┬┬─>────────────────────┐
@@ -319,12 +319,12 @@ switch( operandExpr ) {         // |
 <details><summary>Show Reflection</summary>
 
 ```js
-// Re-evaluate whole block
+// Re-evaluate whole construct
 reflect('operandExpr');
 ```
 
 ```js
-// Re-evaluate whole block
+// Re-evaluate whole construct
 reflect('caseExpr2');
 ```
 
@@ -615,7 +615,7 @@ let result = sum( score, 100 );
 
 The expression above is bound to the reference `score` and will re-execute each time `score` needs to be reflected.
 
-Contract Functions may contain nested Contract Functions as needed:
+Reflex Functions may contain nested Reflex Functions as needed:
 
 ```js
 function** calculate(score) {
@@ -656,7 +656,7 @@ function sum( a, b ) {
 }
 ```
 
-Regardless, Contract Functions are fully able to pick up changes made via a side effect - where statically analyzable.
+Regardless, Reflex Functions are fully able to pick up changes made via a side effect - where statically analyzable.
 
 ```js
 function** calculate() {
@@ -682,20 +682,20 @@ So, on getting the `result = sum()` expression to re-execute, to reflect an upda
 
 ## API
 
-### `ContractFunction`
+### `ReflexFunction`
 
-`ContractFunction` is a one-to-one implementation of the [JavaScript Function constructor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/Function).
+`ReflexFunction` is a one-to-one implementation of the [JavaScript Function constructor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/Function).
 
 ```js
 // Statically
-let contractFunction = ContractFunction( functionBody );
-let contractFunction = ContractFunction( arg1, functionBody );
-let contractFunction = ContractFunction( arg1, ... argN, functionBody );
+let reflexFunction = ReflexFunction( functionBody );
+let reflexFunction = ReflexFunction( arg1, functionBody );
+let reflexFunction = ReflexFunction( arg1, ... argN, functionBody );
 
 // With the new operator
-let contractFunction = new ContractFunction( functionBody );
-let contractFunction = new ContractFunction( arg1, functionBody );
-let contractFunction = new ContractFunction( arg1, ... argN, functionBody );
+let reflexFunction = new ReflexFunction( functionBody );
+let reflexFunction = new ReflexFunction( arg1, functionBody );
+let reflexFunction = new ReflexFunction( arg1, ... argN, functionBody );
 ```
 
 #### Parameters
@@ -714,7 +714,7 @@ A regular `Function` object; but where the `await` keyword was used within `func
 
 ```js
 // Create a regular function - sum
-let sum = ContractFunction( 'a', 'b', 'return a + b;' );
+let sum = ReflexFunction( 'a', 'b', 'return a + b;' );
 
 // Call the returned sum function and log the result
 console.log( sum( 10, 2 ) ); // 12
@@ -722,23 +722,23 @@ console.log( sum( 10, 2 ) ); // 12
 
 #### The `this` Binding
 
-Functions returned by `ContractFunction` are standard functions that can have their own [this](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this) binding at call time.
+Functions returned by `ReflexFunction` are standard functions that can have their own [this](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this) binding at call time.
 
 ```js
 // Create a function - colorSwitch - that sets a DOM element's color
-let colorSwitch = ContractFunction( 'color', 'this.style.color = color;' );
+let colorSwitch = ReflexFunction( 'color', 'this.style.color = color;' );
 
 // Call colorSwitch, with document.body as it's this binding
 let element = document.body;
 colorSwitch.call( element, 'red' );
 ```
 
-But, where the this binding is undefined at call time, the this binding of the ContractFunction itself is used. This lets us have a default this binding at creation time.
+But, where the this binding is undefined at call time, the this binding of the ReflexFunction itself is used. This lets us have a default this binding at creation time.
 
 ```js
 // Create the same colorSwitch, this time, with a this binding that can be used at call time
 let element = document.body;
-let colorSwitch = ContractFunction.call( element, 'color', 'this.style.color = color;' );
+let colorSwitch = ReflexFunction.call( element, 'color', 'this.style.color = color;' );
 
 // Call colorSwitch, without a this binding
 colorSwitch( 'red' );
@@ -751,7 +751,7 @@ colorSwitch.call( h1Element, 'red' );
 
 #### Async Mode
 
-Contract Functions can be used as an [async function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function) where the `await` keyword is permitted within the function body. It thus supports the `async` keyword:
+Reflex Functions can be used as an [async function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function) where the `await` keyword is permitted within the function body. It thus supports the `async` keyword:
 
 ```js
 async function** calculate() {
@@ -759,11 +759,11 @@ async function** calculate() {
 }
 ```
 
-For the `ContractFunction` constructor, this is automatic where the function body has a top-level `await` keyword:
+For the `ReflexFunction` constructor, this is automatic where the function body has a top-level `await` keyword:
 
 ```js
 // Create an async function - sum
-let sum = ContractFunction( 'a', 'b', 'return a + await b;' );
+let sum = ReflexFunction( 'a', 'b', 'return a + await b;' );
 
 // Call the returned sum function and log the result
 sum(10, 2).then(([ result, reflect ]) => {
@@ -778,14 +778,14 @@ console.log( result ); // 12
 But it can also be forced into an async function programmatically - using the `options.runtimeParams.async` parameter:
 
 ```js
-let sum = ContractFunction( source, { runtimeParams: { async: true }, } );
+let sum = ReflexFunction( source, { runtimeParams: { async: true }, } );
 ```
 
-### `ContractFunction.inspect()`
+### `ReflexFunction.inspect()`
 
-The `ContractFunction.inspect()` static method provides a way to access certain compiler analysis of a specific `ContractFunction` object, along with some additional meta information. These become useful for tooling around Contract Functions.
+The `ReflexFunction.inspect()` static method provides a way to access certain compiler analysis of a specific `ReflexFunction` object, along with some additional meta information. These become useful for tooling around Reflex Functions.
 
-This method accepts the specific `ContractFunction` object along with a keyword of what to inspect, which typically is `properties`:
+This method accepts the specific `ReflexFunction` object, optionally along with a property name of what to inspect, e.g. `dependencies`:
 
 
 ```js
@@ -793,21 +793,21 @@ This method accepts the specific `ContractFunction` object along with a keyword 
 globalThis.externalVar = 10;
 
 // Initial run
-let sum = ContractFunction( `a`, `b`, `return a + b + externalVar;` );
-const properties = ContractFunction.inspect(sum, 'properties');
+let sum = ReflexFunction( `a`, `b`, `return a + b + externalVar;` );
+const properties = ReflexFunction.inspect(sum);
 console.log(properties);
 ```
 
 <details><summary>Console</summary>
 
-| name   | length | sideEffects | dependencies    | toString   |
-| ------ | ------ | ----------- | --------------- | ---------- |
-| *null* | `2`    | `false`     | [ `externalVar` ] <function> |
+| name   | sideEffects | dependencies    |
+| ------ | ----------- | --------------- |
+| *null* | `false`     | [`a`], [`b`], [`externalVar`] |
 
 </details>
 
-If the given `ContractFunction` object is an [*async*](#async-mode) function, `.inspect()` will return a promise:
+If the given `ReflexFunction` object is an [*async*](#async-mode) function, `.inspect()` will return a promise:
 
 ```js
-const properties = await ContractFunction.inspect(sum, 'properties');
+const properties = await ReflexFunction.inspect(sum);
 ```
