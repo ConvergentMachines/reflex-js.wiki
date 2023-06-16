@@ -6,7 +6,7 @@
 
 Reflex Functions are a proposed new type of JavaScript function that enable fine-grained Reactive Programming in the *imperative* form and *linear* flow of the language, where every logic expressed is maintained as a "contract" throughout the lifetime of the program!
 
-### Formal Syntax
+## Formal Syntax
 
 Reflex Functions have a distinguishing syntax: a double star notation.
 
@@ -177,7 +177,7 @@ console.log(returnValue);
 
 </details>
 
-### Change Propagation
+## Change Propagation
 
 Reactivity exists with Reflex Functions where there are dependencies "up" the scope to respond to! And here's the mental model for that:
 
@@ -225,7 +225,7 @@ It turns out, it's the same mental model you would have drawn as you set out to 
 
 Plus, there's a hunble brag: that "pixel-perfect" level of fine-grained reactivity that the same algorithm translates to - which you could never model manually; that precision that means *no more*, *no less* performance - which you could never achieve with manual optimization; yet, all without working for it!
 
-### Heuristics
+## Heuristics
 
 Reflex Functions are designed to rather "understand" your code - using good compile-time (and a bit of runtime) heuristics - than impose constraints over how you write your code. This lets us enjoy the full range of language features without “loosing" reactivity!
 
@@ -264,11 +264,11 @@ let profileProp = ''avatar';
 let { username, profile: { [ profileProp ]: avatarUrl } } = candidate;
 ```
 
-### Flow Control
+## Flow Control
 
 Reflex Functions treat conditional expressions and loops as contract. And these are able to reflect updates to their dependencies in granular details.
 
-#### Conditionals
+### Conditionals
 
 "If/else" statements are bound to references in their "test" expression - `testExpr` - and an update to those dependencies is reflected via a re-run of the whole construct. Nested "if/else" statements reflect their own dependencies in isolation, but subject to when the state of the parent condition is truthy for the branch they are nested in:
 
@@ -359,7 +359,7 @@ reflect('alternateExpr');
 
 </details>
 
-##### Fine-Grained Reflections Within Conditionals
+#### Fine-Grained Reflections Within Conditionals
 
 Being each a contract of their own, individual expressions within each branch of a conditional construct can reflect their own dependencies in isolation. This time, this is subject to when the "memoized" state of the conditional construct is “truthy" for the branch!
 
@@ -380,7 +380,7 @@ if (parentTestExpr) {
 
 </details>
 
-#### Loops
+### Loops
 
 When the parameters of a loop contain references, the loop is bound to those references. This lets us have loops as a contract.
 
@@ -462,7 +462,7 @@ reflect('iteratee');
 
 </details>
 
-##### Fine-Grained Reflections Within Loops
+#### Fine-Grained Reflections Within Loops
 
 Being each a contract of their own, individual expressions in the body of a loop can reflect their own dependencies in isolation. Here, refelction happens statically in the "already-made" iterations of the loop - meaning, without the loop itself ever knowing.
 
@@ -557,7 +557,7 @@ Current iteration index is: 2, and name is: 'new three'.
 
 </details>
 
-##### Handling Labeled Break And Continue Statements
+#### Handling Labeled Break And Continue Statements
 
 Fine-grained reflections observe `break` and `continue` statements, even when these redirect control to a parent block using labels.
 
@@ -599,7 +599,7 @@ But if we did the above with a `continue` directive, the child loop would also e
 
 </details>
 
-### Functions
+## Functions
 
 Functions are static definitions and nothing about their definition has any "contract" significance!
 
@@ -636,7 +636,7 @@ function** calculate(score) {
 let [ result, reflect ] = calculate(10);
 ```
 
-#### Side Effects
+### Side Effects
 
 When a function modifies anything outside of its scope, it is said to have side effects.
 
@@ -805,6 +805,10 @@ console.log(properties);
 | *null* | `false`     | [`a`], [`b`], [`externalVar`] |
 
 </details>
+
+```js
+const dependencies = ReflexFunction.inspect(sum, 'dependencies');
+```
 
 If the given `ReflexFunction` object is an [*async*](#async-mode) function, `.inspect()` will return a promise:
 
