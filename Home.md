@@ -930,7 +930,7 @@ const properties = await ReflexFunction.inspect(sum);
 
 #### Wildcard Segments
 
-Often, there will be dynamic paths and it would be impossible to determine via static analysis all possible resolutions of those paths. What `.inspect()` does is to represent the dynamic segments in those paths as wildcard - `Infinity` - segments; implying "any property here"!
+Often, there will be dynamic paths and it would be impossible to determine via static analysis all possible resolutions of those paths. What `.inspect()` does is to represent the dynamic segments in those paths as wildcard - [`Infinity`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Infinity) - segments; implying "any property here"!
 
 Below, the dynamic path in the second statement...
 
