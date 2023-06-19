@@ -378,9 +378,7 @@ reflect('alternateExpr');
 
 Being each a contract of their own, individual expressions within each branch of a conditional construct can reflect their own dependencies in isolation. This time, this is subject to when the "memoized" state of the conditional construct is “truthy" for the branch!
 
-**--> Example 1:**
-
-In the nested "if" construct below...
+**--> Example 1:** In the nested "if" construct below...
 
 ```js
 if (parentTestExpr) {
@@ -393,9 +391,7 @@ if (parentTestExpr) {
 
 ...the `console.log()` expression will reflect an update to its `reference` when both `parentTestExpr` is truthy and `childTestExpr` is falsey.
 
-**--> Example 2:**
-
-In the logical and ternary expressions below...
+**--> Example 2:** In the logical and ternary expressions below...
 
 ```js
 let result = testExpr && consequentExpr || alternateExpr;
@@ -596,9 +592,7 @@ reflect('iteratee');
 
 Being each a contract of their own, individual expressions in the body of a loop can reflect their own dependencies in isolation. Here, refelction happens statically in the "already-made" iterations of the loop - meaning, without the loop itself ever re-running.
 
-**--> Example:**
-
-In the loop below...
+**--> Example 1:** In the loop below...
 
 ```js
 let sourceItems = [ 'one', 'two', 'three', 'four', 'five' ];
@@ -629,9 +623,7 @@ Now, each entry in `targetItems` gets updated with prefixed values without the l
 
 If this were to be a “for … of" or a "for … in" loop, there would be one more level of detail: each iteration of the loop is bound to the corresponding key in `iteratee`! This has it that an update to the value of a key in `iteratee` will be reflected by the specific "already-made" iteration corresponding to that key - meaning, without the loop itself ever knowing.
 
-**--> Example:**
-
-In the loop below...
+**--> Example 1:** In the loop below...
 
 ```js
 let sourceItems = [ { name: 'one' }, { name: 'two' }, { name: 'three' }, { name: 'four' }, { name: 'five' } ];
@@ -824,15 +816,11 @@ let reflexFunction = new ReflexFunction( arg1, ... argN, functionBody );
 
 #### Parameters
 
-**`arg1`, ... `argN`**
+**`arg1`, ... `argN`**: Names to be used by the function as formal argument names. Each must be a string that corresponds to a valid JavaScript parameter (any of plain identifier, rest parameter, or destructured parameter, optionally with a default), or a list of such strings separated with commas.
 
-Names to be used by the function as formal argument names. Each must be a string that corresponds to a valid JavaScript parameter (any of plain identifier, rest parameter, or destructured parameter, optionally with a default), or a list of such strings separated with commas.
+**`functionBody`**: A string that represents the function body.
 
-**`functionBody`**
-
-A string that represents the function body.
-
-##### Return Value
+#### Return Value
 
 A regular `Function` object; but where the `await` keyword was used within `functionBody`, an `async function` object. (See [async mode](#async-mode) below.)
 
@@ -1033,4 +1021,4 @@ Observer.set(globalThis, 'baselineScore', 5);
 
 > All of the above is what's at play across implementations like [Play UI PlayElement](https://github.com/webqit/playui/tree/master/packages/playui-element)!
 
-Note that, interestingly, the Observer API also has the concept of [wildcard segments](), and that makes it very intuitive when automatically plumbing updates!
+Note that, interestingly, the Observer API also has the concept of [wildcard segments](https://github.com/webqit/observer/wiki/#array-and-wildcard-segments), and that makes it very intuitive when automatically plumbing updates!
