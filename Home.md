@@ -4,7 +4,7 @@
 
 ## Description
 
-Reflex Functions are a new type of JavaScript function that enable fine-grained Reactive Programming in the *imperative* form and *linear* flow of the language, where every logic expressed is maintained as a "contract" throughout the lifetime of the program!
+Reflex Functions are a proposed new type of JavaScript function that enable fine-grained Reactive Programming in the *imperative* form and *linear* flow of the language, where every logic expressed is maintained as a "contract" throughout the lifetime of the program!
 
 ## Formal Syntax
 
@@ -113,7 +113,7 @@ The functions `reflect2` and `reflect3` are tied to two different states of `cal
 
 </details>
 
-The `reflect()` function takes just the string representation of the external dependencies that have changed and need to be reflected in the contract:
+The `reflect()` function takes just the string representation of the external dependencies that have changed:
 
 ```js
 count = 20;
@@ -185,7 +185,7 @@ Reactivity exists with Reflex Functions where there are dependencies "up" the sc
 
 `└─` is *propagated into* function, then *self-propagates down* `─┐`
 
-Changes within the function body itself *self-propagate* down the scope, but re-running only those expressions that depend on the specific change, and rippling down the dependency graph!
+Changes within the function body itself *self-propagate* down the scope, but re-running only those expressions that depend on the specific change... and rippling down the dependency graph!
 
 Below is a good way to see that: a Reflex Function having `score` as an external dependency, with "reflex lines" having been drawn to show the dependency graph for that variable, or, in other words, the deterministic update path for that dependency:
 
@@ -378,7 +378,7 @@ reflect('alternateExpr');
 
 Being each a contract of their own, individual expressions within each branch of a conditional construct can reflect their own dependencies in isolation. This time, this is subject to when the "memoized" state of the conditional construct is “truthy" for the branch!
 
-**--> Example 1**
+**--> Example 1:**
 
 In the nested "if" construct below...
 
@@ -393,7 +393,7 @@ if (parentTestExpr) {
 
 ...the `console.log()` expression will reflect an update to its `reference` when both `parentTestExpr` is truthy and `childTestExpr` is falsey.
 
-**--> Example 2**
+**--> Example 2:**
 
 In the logical and ternary expressions below...
 
@@ -411,9 +411,9 @@ let result = testExpr ? consequentExpr : alternateExpr;
 
 In all cases above, Reflex Functions determine whether or not a re-evaluation should actually happen by consulting the "state" of `testExpr` through "memoization"; meaning that if `testExpr` were a function call - `testExpr()`, no invokation actually happens during this time of *asking*; in other words, no unnecessary re-evaluation of any part of the conditional construct.
 
-Below are examples showing each part of a conditional construct as a function call. We should now see at what point a specific part of the constructs is evaluated:
+Below are examples showing each part of a conditional construct as a function call. We should now see at what point a specific part of the construct is evaluated:
 
-**--> Parts**
+**--> Parts:**
 
 ```js
 // For testExpr
@@ -824,24 +824,24 @@ let reflexFunction = new ReflexFunction( arg1, ... argN, functionBody );
 
 #### Parameters
 
-##### `arg1`, ... `argN`
+**`arg1`, ... `argN`**
 
 Names to be used by the function as formal argument names. Each must be a string that corresponds to a valid JavaScript parameter (any of plain identifier, rest parameter, or destructured parameter, optionally with a default), or a list of such strings separated with commas.
 
-##### `functionBody`
+**`functionBody`**
 
 A string that represents the function body.
 
 ##### Return Value
 
-A regular `Function` object; but where the `await` keyword was used within `functionBody`, an `async function` object. (See [async mode](#async-mode).)
+A regular `Function` object; but where the `await` keyword was used within `functionBody`, an `async function` object. (See [async mode](#async-mode) below.)
 
 ```js
 // Create a regular function - sum
 let sum = ReflexFunction( 'a', 'b', 'return a + b;' );
 
 // Call the returned sum function and log the result
-console.log( sum( 10, 2 ) ); // 12
+console.log( sum( 10, 2 )[0] ); // 12
 ```
 
 #### The `this` Binding
@@ -875,7 +875,7 @@ colorSwitch.call( h1Element, 'red' );
 
 #### Async Mode
 
-Reflex Functions can be used as an [async function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function) where the `await` keyword is permitted within the function body. It thus supports the `async` keyword:
+Reflex Functions can be used as an [async function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function) wherein the `await` keyword is permitted within function body:
 
 ```js
 async function** calculate() {
@@ -883,7 +883,7 @@ async function** calculate() {
 }
 ```
 
-For the `ReflexFunction` constructor, this is automatic where the function body has a top-level `await` keyword:
+For the `ReflexFunction` constructor, *to be async* is automatic where the function body has a top-level `await` keyword:
 
 ```js
 // Create an async function - sum
@@ -940,7 +940,28 @@ If the given `ReflexFunction` object is an [*async*](#async-mode) function, `.in
 const properties = await ReflexFunction.inspect(sum);
 ```
 
-These meta data become useful for tooling around Reflex Functions. For example, `inspect()` integrates well with the [Observer API](https://github.com/webqit/observer) for automatically plumbing updates:
+#### Wildcard Segments
+
+Often, there will be dynamic paths and it would be impossible to determine via static analysis all possible resolutions of those paths. What `.inspect()` does is to represent the dynamic segments in those paths as wildcard - `Infinity` - segments; implying "any property here"!
+
+Below, the dynamic path in the second statement...
+
+```js
+function** demo() {
+  let profileProp = condition ? 'avatar_url_1' : 'avatar_url_2';
+  let avatarUrlLength = candidate.profile[ profileProp ].length;
+}
+```
+
+...would resolve to the array path:
+
+```js
+[ 'candidate', 'profile', Infinity, 'length' ];
+```
+
+#### Example Usecase
+
+These meta data become useful for tooling around Reflex Functions. For example, `.inspect()` integrates well with the [Observer API](https://github.com/webqit/observer) for automatically plumbing updates:
 
 ```js
 // External dependency
@@ -1011,3 +1032,5 @@ Observer.set(globalThis, 'baselineScore', 5);
 </details>
 
 > All of the above is what's at play across implementations like [Play UI PlayElement](https://github.com/webqit/playui/tree/master/packages/playui-element)!
+
+Note that, interestingly, the Observer API also has the concept of [wildcard segments](), and that makes it very intuitive when automatically plumbing updates!
