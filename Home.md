@@ -60,9 +60,9 @@ let reflexFunction = ReflexFunction( arg1, ... argN, functionBody );
 
 </details>
 
-> That may already be striking a similarity with the [Generator Functions syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/function*), but we'll come to that soon!
+> That may already be striking a similarity with the [Generator Functions syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/function*), but we'll come to that in the design discussion!
 
-Function body is any regular piece of code that needs to be automatically maintained as a "contract" with its dependencies:
+Function body is any regular piece of code that should statically reflect changes to its external dependencies:
 
 ```js
 let count = 10; // External dependency
@@ -73,7 +73,7 @@ function** calculate(factor) {
 }
 ```
 
-Return value is a two-part array that contains both the function's actual return value and a special `reflect` function for getting the contract to reflect updates:
+Return value is a two-part array that contains both the function's actual return value and a special `reflect` function for getting the function to reflect updates:
 
 ```js
 let [ returnValue, reflect ] = calculate(2);
@@ -132,8 +132,8 @@ Path dependencies are expressed in array notation. And multiple dependencies can
 
 ```js
 count++;
-object.property = value;
-reflect('count', [ 'object', 'property' ]);
+this.property = value;
+reflect('count', [ 'this', 'property' ]);
 ```
 
 Return value for the `reflect()` function itself is determined by where the reflection terminates within the function body:
@@ -181,13 +181,13 @@ console.log(returnValue);
 
 Reactivity exists with Reflex Functions where there are dependencies "up" the scope to respond to! And here's the mental model for that:
 
-`┌─` a change *happens outside* function scope
+`┌─` a change *happens outside* of function scope
 
 `└─` is *propagated into* function, then *self-propagates down* `─┐`
 
-Changes within the function body itself is *self-propagation* all the way, going "top-down" the scope, but re-running only those expressions that depend on the specific change, and rippling down the dependency graph!
+Changes within the function body itself *self-propagate* down the scope, but re-running only those expressions that depend on the specific change, and rippling down the dependency graph!
 
-Below is a good way to see that: a Reflex Function having `score` as an external dependency, with lines having been drawn to show the dependency graph for that variable, or, in other words, the deterministic update path for that dependency:
+Below is a good way to see that: a Reflex Function having `score` as an external dependency, with "reflex lines" having been drawn to show the dependency graph for that variable, or, in other words, the deterministic update path for that dependency:
 
 ```js
 let score = 40;
@@ -221,9 +221,14 @@ function** ui() {
 let [ returnValue, reflect ] = ui();
 ```
 
-It turns out, it's the same mental model you would have drawn as you set out to think about your code! And that's the whole algorithm around change propagation: **being just how anyone would *predict* it**!
+It turns out, it's the same mental model you would have drawn as you set out to think about your code! Everything happens **in just how anyone would *predict* it**!
 
-Plus, there's a hunble brag: that "pixel-perfect" level of fine-grained reactivity that the same algorithm translates to - which you could never model manually; that precision that means *no more*, *no less* performance - which you could never achieve with manual optimization; yet, all without working for it!
+And here's what's noteworthy about reflex actions:
+
++ that "pixel-perfect" level of fine-grained reactivity that the same algorithm translates to - which you could never model manually
++ that precision that means *no more*, *no less* performance - which you could never achieve with manual optimization
+
+and what's more: all without you working for it!
 
 ## Heuristics
 
@@ -232,36 +237,46 @@ Reflex Functions are designed to rather "understand" your code - using good comp
 For example, expressions that reference deep object properties are bound to updates that actually happen along those specific paths:
 
 ```js
-let username = candidate.username;
-let avatarUrl = candidate.profile.avatar;
+function** demo() {
+  let username = candidate.username;
+  let avatarUrl = candidate.profile.avatar;
+}
 ```
 
-So, above, the first expression responds only when the `candidate.username` property is updated or deleted, or when the root object `candidate` is changed. And the second expression responds only when the `candidate.profile.avatar` property or the parent path `candidate.profile` is updated or deleted, or when the root object `candidate` is changed.
+Above, the first expression responds only when the `candidate.username` property is updated or deleted, or when the root object `candidate` is changed. And the second expression responds only when the `candidate.profile.avatar` property or the parent path `candidate.profile` is updated or deleted, or when the root object `candidate` is changed.
 
 And all of that holds even with a dynamic syntax:
 
 ```js
-let username = candidate[1 ? 'username' : 'name'];
-let avatarUrl = (1 ? candidate : {}).profile?.avatar;
+function** demo() {
+  let username = candidate[1 ? 'username' : 'name'];
+  let avatarUrl = (1 ? candidate : {}).profile?.avatar;
+}
 ```
 
 Also, the two expressions continue to be treated individually - as two distinct contracts - even when combined in one declaration:
 
 ```js
-let username = candidate.username, avatarUrl = candidate.profile.avatar;
+function** demo() {
+  let username = candidate.username, avatarUrl = candidate.profile.avatar;
+}
 ```
 
 Heuristics make it all work with all of ES6+ syntax niceties. Thus, they continue to be two distinct contracts (and reactivity remains fine-grained) even with a destructuring syntax:
 
 ```js
-let { username, profile: { avatar: avatarUrl } } = candidate;
+function** demo() {
+  let { username, profile: { avatar: avatarUrl } } = candidate;
+}
 ```
 
 And even when so dynamically destructured:
 
 ```js
-let profileProp = ''avatar';
-let { username, profile: { [ profileProp ]: avatarUrl } } = candidate;
+function** demo() {
+  let profileProp = 'avatar';
+  let { username, profile: { [ profileProp ]: avatarUrl } } = candidate;
+}
 ```
 
 ## Flow Control
@@ -363,26 +378,141 @@ reflect('alternateExpr');
 
 Being each a contract of their own, individual expressions within each branch of a conditional construct can reflect their own dependencies in isolation. This time, this is subject to when the "memoized" state of the conditional construct is “truthy" for the branch!
 
-<details><summary>Example</summary>
+**--> Example 1**
 
 In the nested "if" construct below...
 
 ```js
 if (parentTestExpr) {
-  if (testExpr) {
+  if (childTestExpr) {
   } else {
     console.log(reference);
   }
 }
 ```
 
-...the `console.log()` expression will reflect an update to its `reference` when both `parentTestExpr` is truthy and `testExpr` is falsey.
+...the `console.log()` expression will reflect an update to its `reference` when both `parentTestExpr` is truthy and `childTestExpr` is falsey.
+
+**--> Example 2**
+
+In the logical and ternary expressions below...
+
+```js
+let result = testExpr && consequentExpr || alternateExpr;
+```
+
+```js
+let result = testExpr ? consequentExpr : alternateExpr;
+```
+
+...the statement will *always* re-evaluate on an update to its `testExpr`. But as for changes to `consequentExpr`, the statement will *only* re-evaluate when `testExpr` is truthy. (And conversely so in the case of `alternateExpr`.)
+
+#### Memoization
+
+In all cases above, Reflex Functions determine whether or not a re-evaluation should actually happen by consulting the "state" of `testExpr` through "memoization"; meaning that if `testExpr` were a function call - `testExpr()`, no invokation actually happens during this time of *asking*; in other words, no unnecessary re-evaluation of any part of the conditional construct.
+
+Below are examples showing each part of a conditional construct as a function call. We should now see at what point a specific part of the constructs is evaluated:
+
+**--> Parts**
+
+```js
+// For testExpr
+let _testExpr = false;
+function testExpr() {
+  console.log('"testExpr" called.');
+  return _testExpr;
+}
+
+// For consequentExpr
+function consequentExpr() {
+  console.log('"consequentExpr" called.');
+  return 'consequentExpr';
+}
+
+// For alternateExpr
+function alternateExpr() {
+  console.log('"alternateExpr" called.');
+  return 'alternateExpr';
+}
+```
+
+**--> Conditional Constructs:**
+
+```js
+// If/else construct
+function** demo() {
+  let result;
+  if (testExpr()) {
+    result = consequentExpr();
+  } else {
+    result = alternateExpr();
+  }
+  console.log('Result:', result);
+}
+```
+
+```js
+// Logical expression
+function** demo() {
+  let result = testExpr() && consequentExpr() || alternateExpr();
+  console.log('Result:', result);
+}
+```
+
+```js
+// Ternary expression
+function** demo() {
+  let result = testExpr() ? consequentExpr() : alternateExpr();
+  console.log('Result:', result);
+}
+```
+
+**--> Reflection Tests:**
+
+<details><summary><code>reflect('testExpr')</code></summary>
+
+```js
+_testExpr = true;
+reflect('testExpr');
+```
+
+```
+> "testExpr" called.
+> "consequentExpr" called.
+> Result: consequentExpr
+```
+
+</details>
+
+<details><summary><code>reflect('consequentExpr')</code></summary>
+
+```js
+reflect('consequentExpr');
+```
+
+```
+> "testExpr" called.
+> "consequentExpr" called.
+> Result: consequentExpr
+```
+
+</details>
+
+<details><summary><code>reflect('alternateExpr')</code></summary>
+
+```js
+reflect('alternateExpr');
+```
+
+> *Nothing happens; neither the statement itself, nor any part of the statement! `testExpr` is still truthy (from memoization), and thus, `alternateExpr` was never going to run even if the entire statement was forced to re-evaluate!*
+
+This level of precision makes it possible that nothing is over-run, and nothing is under-run!
 
 </details>
 
 ### Loops
 
-When the parameters of a loop contain references, the loop is bound to those references. This lets us have loops as a contract.
+When the parameters of a loop contain references, the loop is bound to those references. This lets us have loops that can statically reflect updates.
 
 A "for" loop is bound to references in its 3-statement definition - `initStatement`, `testStatement`, `incrementStatement` - and an update to those dependencies is reflected via a re-run of the loop:
 
@@ -464,9 +594,9 @@ reflect('iteratee');
 
 #### Fine-Grained Reflections Within Loops
 
-Being each a contract of their own, individual expressions in the body of a loop can reflect their own dependencies in isolation. Here, refelction happens statically in the "already-made" iterations of the loop - meaning, without the loop itself ever knowing.
+Being each a contract of their own, individual expressions in the body of a loop can reflect their own dependencies in isolation. Here, refelction happens statically in the "already-made" iterations of the loop - meaning, without the loop itself ever re-running.
 
-<details><summary>Example</summary>
+**--> Example:**
 
 In the loop below...
 
@@ -495,13 +625,11 @@ prefix = 'Updated-';
 reflect('prefix');
 ```
 
-Now, each entry in `targetItems` gets updated with prefixed values.
+Now, each entry in `targetItems` gets updated with prefixed values without the loop itself re-running.
 
-</details>
+If this were to be a “for … of" or a "for … in" loop, there would be one more level of detail: each iteration of the loop is bound to the corresponding key in `iteratee`! This has it that an update to the value of a key in `iteratee` will be reflected by the specific "already-made" iteration corresponding to that key - meaning, without the loop itself ever knowing.
 
-A “for … of, for … in" loop further has the unique characteristic where each iteration of the loop is bound to the corresponding key in `iteratee`. An update to the value of a key in `iteratee` will be reflected by the specific "already-made" iteration bound to that key - meaning, without the loop itself ever knowing.
-
-<details><summary>Example</summary>
+**--> Example:**
 
 In the loop below...
 
@@ -535,11 +663,9 @@ Now, index `2` of `targetItems` is updated, and the console reports:
 Current iteration index is: 2, and name is: 'new three'.
 ```
 
-</details>
-
 If we mutate the `name` property of the above entry in-place, then it gets even more fine-grained: only the dependent `console.log()` expression in "already-made" iteration at key `2` will reflect the update.
 
-<details><summary>Show Reflection</summary>
+**--> Example:**
 
 ```js
 // >> Skips the loop;
@@ -554,8 +680,6 @@ Now, the console reports:
 ```
 Current iteration index is: 2, and name is: 'new three'.
 ```
-
-</details>
 
 #### Handling Labeled Break And Continue Statements
 
@@ -783,7 +907,7 @@ let sum = ReflexFunction( source, { runtimeParams: { async: true }, } );
 
 ### `ReflexFunction.inspect()`
 
-The `ReflexFunction.inspect()` static method provides a way to access certain compiler analysis of a specific `ReflexFunction` object, along with some additional meta information. These become useful for tooling around Reflex Functions.
+The `ReflexFunction.inspect()` static method provides a way to access certain compiler analysis of a specific `ReflexFunction` object, along with some additional meta information.
 
 This method accepts the specific `ReflexFunction` object, optionally along with a property name of what to inspect, e.g. `dependencies`:
 
@@ -802,7 +926,7 @@ console.log(properties);
 
 | name   | sideEffects | dependencies    |
 | ------ | ----------- | --------------- |
-| *null* | `false`     | [`a`], [`b`], [`externalVar`] |
+| *null* | `false`     | [ [`a`], [`b`], [`externalVar`] ] |
 
 </details>
 
@@ -815,3 +939,75 @@ If the given `ReflexFunction` object is an [*async*](#async-mode) function, `.in
 ```js
 const properties = await ReflexFunction.inspect(sum);
 ```
+
+These meta data become useful for tooling around Reflex Functions. For example, `inspect()` integrates well with the [Observer API](https://github.com/webqit/observer) for automatically plumbing updates:
+
+```js
+// External dependency
+globalThis.baselineScore = 10;
+
+// Person
+const candidate = {
+  name: { first: 'John', last: 'Doe', },
+  score: 30,
+  **summary() {
+    console.log(`Candidate "${ this.name.first } ${ this.name.last }" scored "${ this.score + baselineScore }"!`);
+  },
+}
+
+// Initial call
+let [ , reflect ] = candidate.summary();
+```
+
+Automatic plumbing using the Observer API:
+
+```js
+ReflexFunction.inspect(candidate.summary, 'dependencies').forEach(path => {
+  let abortController;
+  if (path[0] === 'this') {
+    path = Observer.path(path.slice(1)); // So ['this','name','first'] becomes ['name','first']
+    abortController = Observer.observe(candidate, path, mutation => {
+      reflect([ 'this', ...mutation.path ]); // Here ['name','first'] becomes ['this','name','first'] again
+    });
+  } else {
+    path = Observer.path(path);
+    abortController = Observer.observe(globalThis, path, mutation => {
+      reflect(mutation.path);
+    });
+  }
+});
+```
+
+Now, mutations from anywhere are automatically reflected:
+
+```js
+candidate.name.first = 'Johny';
+candidate.score = 40;
+baselineScore = 5;
+```
+
+<details><summary>Try it using the polyfill</summary>
+
+Because the double star notation isn't supported as-is in JavaScript, we would need to use the constructable form of Reflex Functions:
+
+```js
+const candidate = {
+  name: { first: 'John', last: 'Doe', },
+  score: 30,
+  summary: ReflexFunction(`
+    console.log('Candidate "${ this.name.first } ${ this.name.last }" scored "${ this.score + baselineScore }"!');
+  `),
+}
+```
+
+And for the Observer API polyfill, we would need to use the mutation methods in place of the above direct assignments:
+
+```js
+Observer.set(candidate.name, 'first', 'Johny');
+Observer.set(candidate, 'score', 40);
+Observer.set(globalThis, 'baselineScore', 5);
+```
+
+</details>
+
+> All of the above is what's at play across implementations like [Play UI PlayElement](https://github.com/webqit/playui/tree/master/packages/playui-element)!
