@@ -221,7 +221,7 @@ function** ui() {
 let [ returnValue, reflect ] = ui();
 ```
 
-It turns out, it's the same mental model you would have drawn as you set out to think about your code! Everything happens **in just how anyone would *predict* it**!
+It turns out, it's the same mental model you would have drawn if you set out to think about your code! Everything happens **in just how anyone would *predict* it**!
 
 And here's what's noteworthy about reflex actions:
 
