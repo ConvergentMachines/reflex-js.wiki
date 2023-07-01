@@ -974,12 +974,12 @@ Automatic plumbing using the Observer API:
 ReflexFunction.inspect(candidate.summary, 'dependencies').forEach(path => {
   let abortController;
   if (path[0] === 'this') {
-    path = Observer.path(path.slice(1)); // So ['this','name','first'] becomes ['name','first']
+    path = Observer.path(...path.slice(1)); // So ['this','name','first'] becomes ['name','first']
     abortController = Observer.observe(candidate, path, mutation => {
       reflect([ 'this', ...mutation.path ]); // Here ['name','first'] becomes ['this','name','first'] again
     });
   } else {
-    path = Observer.path(path);
+    path = Observer.path(...path);
     abortController = Observer.observe(globalThis, path, mutation => {
       reflect(mutation.path);
     });
