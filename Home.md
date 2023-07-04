@@ -189,6 +189,9 @@ Changes within the function body itself *self-propagate* down the scope, but re-
 
 Below is a good way to see that: a Reflex Function having `score` as an external dependency, with "reflex lines" having been drawn to show the dependency graph for that variable, or, in other words, the deterministic update path for that dependency:
 
+![Code showing reflex lines](https://github.com/webqit/reflex-functions/blob/master/resources/reflex-lines-2.png)
+
+<!--
 ```js
 let score = 40;
 ```
@@ -220,8 +223,9 @@ function** ui() {
 ```js
 let [ returnValue, reflect ] = ui();
 ```
+-->
 
-It turns out, it's the same mental model you would have drawn if you set out to think about your code! Everything happens **in just how anyone would *predict* it**!
+It turns out, it's the same mental model you would have drawn as you set out to think about your code! Everything happens **in just how anyone would *predict* it**!
 
 And here's what's noteworthy about reflex actions:
 
@@ -287,6 +291,9 @@ Reflex Functions treat conditional expressions and loops as contract. And these 
 
 "If/else" statements are bound to references in their "test" expression - `testExpr` - and an update to those dependencies is reflected via a re-run of the whole construct. Nested "if/else" statements reflect their own dependencies in isolation, but subject to when the state of the parent condition is truthy for the branch they are nested in:
 
+![Code showing reactive "if" statement](https://github.com/webqit/reflex-functions/blob/master/resources/reactive-ifs.png)
+
+<!--
 ```js
 //┌────<─┬┬─>──────────────────────┐
 if ( testExpr1 ) {              // |
@@ -298,6 +305,7 @@ if ( testExpr1 ) {              // |
 } //└────────────────────────────┘ |
 //└────────────────────────────────┘
 ```
+-->
 
 <details><summary>Show Reflection</summary>
 
@@ -316,6 +324,9 @@ reflect('testExpr2');
 
 "Switch" statements are bound to references in their "switch/case" expressions - `operandExpr`, `caseExpr` - and an update to those dependencies is reflected via a re-run of the whole construct:
 
+![Code showing reactive "switch" statement](https://github.com/webqit/reflex-functions/blob/master/resources/reactive-switches.png)
+
+<!--
 ```js
 //┌──────<─┬┬─>────────────────────┐
 switch( operandExpr ) {         // |
@@ -330,6 +341,7 @@ switch( operandExpr ) {         // |
 }                               // |
 //└────────────────────────────────┘
 ```
+-->
 
 <details><summary>Show Reflection</summary>
 
@@ -347,6 +359,9 @@ reflect('caseExpr2');
 
 Conditional expressions with logical and ternary operators also work as conditional contracts. These expressions are bound to references in their “test" expression - `testExpr` - and an update to those dependencies is reflected via a re-run of the whole statement:
 
+![Code showing reactive "conditional" statements](https://github.com/webqit/reflex-functions/blob/master/resources/reactive-conditionals.png)
+
+<!--
 ```js
 // Logical expression
 let result = testExpr && consequentExpr || alternateExpr; // ┐
@@ -358,6 +373,7 @@ let result = testExpr && consequentExpr || alternateExpr; // ┐
 let result = testExpr ? consequentExpr : alternateExpr; // ──┐
 //└───────────<─┴┴─>─────────────────────────────────────────┘
 ```
+-->
 
 <details><summary>Show Reflection</summary>
 
@@ -512,6 +528,9 @@ When the parameters of a loop contain references, the loop is bound to those ref
 
 A "for" loop is bound to references in its 3-statement definition - `initStatement`, `testStatement`, `incrementStatement` - and an update to those dependencies is reflected via a re-run of the loop:
 
+![Code showing reactive "for" loop](https://github.com/webqit/reflex-functions/blob/master/resources/reactive-for-loops-1.png)
+
+<!--
 ```js
 //┌─────<─┬┬──────────────┬┬──────────────┬┬─>──────────────┐
 for (initStatement; testStatement; incrementStatement) { // |
@@ -519,6 +538,7 @@ for (initStatement; testStatement; incrementStatement) { // |
 }                                                        // |
 //└─────────────────────────────────────────────────────────┘
 ```
+-->
 
 <details><summary>Show Reflection</summary>
 
@@ -536,6 +556,9 @@ reflect('initStatement');
 
 "While" and "do ... while" loops are bound to references in their "test" expression - `testExpr` - and an update to those dependencies is reflected via a re-run of the loop:
 
+![Code showing reactive "while" loops](https://github.com/webqit/reflex-functions/blob/master/resources/reactive-while-loops.png)
+
+<!--
 ```js
 //┌─────<─┬┬─>──────────┐
 while (testExpr) {   // |
@@ -551,6 +574,7 @@ do {                 // |
 } while (testExpr);  // |
 //└───────<─┴┴─>────────┘
 ```
+-->
 
 <details><summary>Show Reflection</summary>
 
@@ -563,6 +587,9 @@ reflect('testExpr');
 
 "For ... of" and “for … in" loops are bound to references in their iteratee - `iteratee` - and an update to those dependencies is reflected via a re-run of the loop:
 
+![Code showing reactive "for" loops](https://github.com/webqit/reflex-functions/blob/master/resources/reactive-for-loops-2.png)
+
+<!--
 ```js
 //┌─────────────────<─┬┬─>───────┐
 for (let value of iteratee) { // |
@@ -578,6 +605,7 @@ for (let key in iteratee) {   // |
 }                             // |
 //└──────────────────────────────┘
 ```
+-->
 
 <details><summary>Show Reflection</summary>
 
@@ -774,6 +802,9 @@ function sum( a, b ) {
 
 Regardless, Reflex Functions are fully able to pick up changes made via a side effect - where statically analyzable.
 
+![Code showing "side effects"](https://github.com/webqit/reflex-functions/blob/master/resources/side-effects.png)
+
+<!--
 ```js
 function** calculate() {
 
@@ -791,6 +822,7 @@ function** calculate() {
 }
 calculate();
 ```
+-->
 
 Above, a side effect happens whenever `sum()` is called: `callCount` is updated. Although the `console.log()` expression isn't directly dependent on the `result = sum()` expression, it is directly dependent on the side effect - `callCount`.
 
