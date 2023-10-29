@@ -185,7 +185,7 @@ if (var1) {
 
 ### Granularity
 
-Generally, Stateful programs will reflect changes at the level of their individual expressions or statements. But sometimes, certain concepts or language construct will need to be understood in even more granular details.
+Generally, Stateful programs will reflect changes at the level of their individual expressions or statements. But sometimes, certain concepts or language constructs will need to be treated in even more granular details.
 
 #### Destructuring Assignments
 
