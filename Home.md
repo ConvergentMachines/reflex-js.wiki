@@ -1,6 +1,6 @@
 # Stateful JS Docs
 
-This is documentation for Stateful JS v3.x. (Looking for [v2.x](https://github.com/webqit/reflex-functions/wiki/v2.x)?)
+> This is documentation for Stateful JS v3.x. (Looking for [v2.x](https://github.com/webqit/reflex-functions/wiki/v2.x)?)
 
 **[Project](https://github.com/webqit/stateful-js) • [Idea](https://github.com/webqit/stateful-js#idea) • [Overview](https://github.com/webqit/stateful-jss#overview) • [Polyfill](https://github.com/webqit/stateful-js#polyfill) • [Discusions](https://github.com/webqit/stateful-js/discussions) • [Issues](https://github.com/webqit/stateful-js/issues)**
 
