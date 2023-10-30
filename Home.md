@@ -1,5 +1,11 @@
 # Stateful JS Docs
 
+<!-- BADGES/ -->
+
+<span class="badge-npmversion"><a href="https://npmjs.org/package/@webqit/stateful-js" title="View this project on NPM"><img src="https://img.shields.io/npm/v/@webqit/stateful-js.svg" alt="NPM version" /></a></span> <span class="badge-npmdownloads"><a href="https://npmjs.org/package/@webqit/stateful-js" title="View this project on NPM"><img src="https://img.shields.io/npm/dm/@webqit/stateful-js.svg" alt="NPM downloads" /></a></span>
+
+<!-- /BADGES --> 
+
 > This is documentation for Stateful JS v3.x. (Looking for [v2.x](https://github.com/webqit/reflex-functions/wiki/v2.x)?)
 
 **[Project](https://github.com/webqit/stateful-js) • [Idea](https://github.com/webqit/stateful-js#idea) • [Overview](https://github.com/webqit/stateful-jss#overview) • [Polyfill](https://github.com/webqit/stateful-js#polyfill) • [Discusions](https://github.com/webqit/stateful-js/discussions) • [Issues](https://github.com/webqit/stateful-js/issues)**
