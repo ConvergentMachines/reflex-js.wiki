@@ -26,7 +26,7 @@ But if you may... this may be very empowering to explore!
 
 That Stateful programs can statically reflect changes is all based on the individual expression or language construct **staying sensitive to their own dependencies and reflecting any changes to those**! (Each one, in a sense, contributing their part to keep overall program state up to date!)
 
-#### with Any Expression or Statement
+#### ...with Arbitrary Expressions and Statements
 
 With any expression or statement, but with the exception of `const` declarations, any variables or object properties referenced from any part of the expression or statement are a *dependency* to the expression or statement, and these stay sensitive to those dependencies.
 
@@ -58,7 +58,7 @@ delete var2.prop;
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
-#### with Control Structures
+#### ...with Control Structures
 
 With control structures: conditionals and loops, reflection is anchored on the "control" part of the construct (which controls how the body of the construct is executed).
 
@@ -193,11 +193,11 @@ if (var1) {
 
 Generally, Stateful programs will reflect changes at the level of their individual expressions or statements. But sometimes, certain concepts or language constructs will need to be treated in even more granular details.
 
-#### Destructuring Assignments
+#### ...with Destructuring Assignments
 
 Whereas destructuring assignments may appear as one expression, the runtime correctly understands them as syntax sugar for multiple expressions and treats them as such.
 
-Here, granularity stays the same in the two examples below:
+Here, granularity stays the same as the first in the case below:
 
 ```js
 let prop1 = object.prop1;
@@ -211,11 +211,11 @@ let { prop1, prop2, prop3: alias } = object;
 
 This means that each declaration will independently reflect changes to their own property in `object`.
 
-#### Rest Elements
+#### ...with Rest Elements
 
 Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugar for multiple references and treats them as such.
 
-Here, granularity stays the same in the two examples below:
+Here, granularity stays the same as the first in the code below:
 
 ```js
 let prop1 = object.prop1;
@@ -245,7 +245,7 @@ function** bar(a, b, ...rest) {
 }
 ```
 
-#### Iterations
+#### ...with Iterations
 
 Whereas loops are generally sensitive to their "control" parameters, the `for ... of` and `for ... in` loops further have the ability to observe the given *iteratee* for any additions or removals:
 
