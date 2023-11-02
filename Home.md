@@ -1,32 +1,14 @@
-# Stateful JS Docs
-
-<!-- BADGES/ -->
-
-<span class="badge-npmversion"><a href="https://npmjs.org/package/@webqit/stateful-js" title="View this project on NPM"><img src="https://img.shields.io/npm/v/@webqit/stateful-js.svg" alt="NPM version" /></a></span> <span class="badge-npmdownloads"><a href="https://npmjs.org/package/@webqit/stateful-js" title="View this project on NPM"><img src="https://img.shields.io/npm/dm/@webqit/stateful-js.svg" alt="NPM downloads" /></a></span>
-
-<!-- /BADGES --> 
+# Inside a Stateful Program
 
 > This is documentation for Stateful JS v3.x. (Looking for [v2.x](https://github.com/webqit/reflex-functions/wiki/v2.x)?)
 
 **[Project](https://github.com/webqit/stateful-js) • [Idea](https://github.com/webqit/stateful-js#idea) • [Overview](https://github.com/webqit/stateful-jss#overview) • [Polyfill](https://github.com/webqit/stateful-js#polyfill) • [Discusions](https://github.com/webqit/stateful-js/discussions) • [Issues](https://github.com/webqit/stateful-js/issues)**
 
-## About
-
-Stateful JS is a runtime extension to JavaScript that enables us do [Imperative Reactive Programming](https://en.wikipedia.org/wiki/Reactive_programming#Imperative) (IRP) in the very language! This project pursues a futuristic, more efficient way to build reactive applocations *today*!
-
-See [project README](https://github.com/webqit/stateful-js) for an introduction!
-
-## Life in a Stateful Program
-
-In everything about Stateful programs, there really is one memorable idea to build on: **Stateful programs will statically reflect changes to their dependences in micro details**; in as best a machine could! This means that there really isn't a special skill to master around here! (All of the usual intricacies have just moved to the runtime!) And as for life in the runtime, that's all an *optional* part of the story!
-
-But if you may... this may be very empowering to explore!
-
-### Sensitivity
+## Sensitivity
 
 That Stateful programs can statically reflect changes is all based on the individual expression or language construct **staying sensitive to their own dependencies and reflecting any changes to those**! (Each one, in a sense, contributing their part to keep overall program state up to date!)
 
-#### ...with Arbitrary Expressions and Statements
+### ...with Arbitrary Expressions and Statements
 
 With any expression or statement, but with the exception of `const` declarations, any variables or object properties referenced from any part of the expression or statement are a *dependency* to the expression or statement, and these stay sensitive to those dependencies.
 
@@ -58,7 +40,7 @@ delete var2.prop;
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
-#### ...with Control Structures
+### ...with Control Structures
 
 With control structures: conditionals and loops, reflection is anchored on the "control" part of the construct (which controls how the body of the construct is executed).
 
@@ -189,49 +171,49 @@ if (var1) {
 
 </details>
 
-### Granularity
+## Granularity
 
-Generally, Stateful programs will reflect changes at the level of their individual expressions or statements. But sometimes, certain concepts or language constructs will need to be treated in even more granular details.
+Generally, Stateful programs will reflect changes at the level of the individual expressions or statements. But sometimes, it also becomes necessary to get more granular with certain concepts or language constructs.
 
-#### ...with Destructuring Assignments
+### ...with Destructuring Assignments
 
-Whereas destructuring assignments may appear as one expression, the runtime correctly understands them as syntax sugar for multiple expressions and treats them as such.
+Whereas destructuring assignments may appear as one expression, the runtime correctly understands them as syntax sugars for multiple assignments and treats them as such.
 
-Here, granularity stays the same as the first in the case below:
+Thus, below, case 1 is granularly equivalent to case 2:
+
+```js
+let { prop1, prop2, prop3: prop3Alias } = object;
+```
 
 ```js
 let prop1 = object.prop1;
 let prop2 = object.prop2;
-let alias = object.prop3;
+let prop3Alias = object.prop3;
 ```
 
-```js
-let { prop1, prop2, prop3: alias } = object;
-```
+Above, each declaration in case 1 is still able to function independently and reflect their own corresponding property in `object` independently.
 
-This means that each declaration will independently reflect changes to their own property in `object`.
+#### ...with Rest Assignments
 
-#### ...with Rest Elements
+Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugars for multiple assignments and treats them as such.
 
-Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugar for multiple references and treats them as such.
-
-Here, granularity stays the same as the first in the code below:
-
-```js
-let prop1 = object.prop1;
-let prop2 = object.prop2;
-let alias = object.prop3;
-```
+Thus, below, case 1 is granularly equivalent to case 2:
 
 ```js
 let { prop1, ...rest } = object;
 let prop2 = rest.prop2;
-let alias = rest.prop3;
+let prop3Alias = rest.prop3;
 ```
 
-Above, the `rest` variable isn't just a one-time copy of the implied portion of `object`, but a live mirror of that portion of `object`, such that an update to `object.prop3` is still automatically reflected at the `alias` declaration.
+```js
+let prop1 = object.prop1;
+let prop2 = object.prop2;
+let prop3Alias = object.prop3;
+```
 
-In fact, where `object` will later have `prop4`, `rest` will also have `prop4`, and you could do:
+Above, the `rest` variable in case 1 comes, not as a one-time copy of the implied portion of `object`, but as a live mirror of that portion of `object`, such that an update to `object.prop3` is still automatically reflected by prop3Alias.
+
+In fact, should `object` eventually have `prop4`, `rest` would also have `prop4`, and you could do:
 
 ```js
 let prop4 = rest.prop4;
@@ -245,9 +227,11 @@ function** bar(a, b, ...rest) {
 }
 ```
 
-#### ...with Iterations
+#### ...with Iterators
 
-Whereas loops are generally sensitive to their "control" parameters, the `for ... of` and `for ... in` loops further have the ability to observe the given *iteratee* for any additions or removals:
+Whereas loops will generally rerun on updates to their "control" parameters, the `for ... of` and `for ... in` loops have an extra level of sensitivity with their *iteratee*: in-place mutations (additions and removals) are reactive and *statically* reflected! This lets us have "live" lists and all sorts of things!
+
+Below, subsequent additions to `items` are reflected without restarting the loop:
 
 ```js
 let items = ['one', 'two', 'three'];
@@ -256,18 +240,16 @@ for (let item of items) {
 }
 ```
 
-Here, any additions to `items` will automatically produce a corresponding "round" in the loop:
-
 ```js
 items.push('four');
 items.push('five', 'six');
 ```
 
-and any deletions from `items` will automatically "deactivate" the corresponding "round" in the loop, freeing up any relationships that may have been made on that round.
+and any deletions from `items` will automatically be reflected:
 
-But any expression in the deactivated round that may have referenced the item (in this case, the `console.log()` expression) would have received `undefined` as an update before the round dies.
+Here, the corresponding "round" in the loop is "deactivate", freeing up any relationships that may have been made on that round.
 
-This lets us have "live" lists and all sorts of possibilities around that!
+But any expression in the deactivated round that may have referenced the now undefined variable `item` (in this case, the `console.log()` expression) would have been triggered before the round dies. This gives us an opportunity to remove associated DOM elements, for example.
 
 <details><summary>Examples</summary>
 
@@ -305,7 +287,7 @@ Observer.proxy(items).pop();
 
 </details>
 
-Now, for `for ... in` loops, we detect deletions by testing `key in object`!
+And for `for ... in` loops, we detect deletions by testing `key in object`!
 
 ```js
 let object = {one: 'one', two: 'two', three: 'three'};
@@ -336,7 +318,7 @@ Observer.set(object, 'five', 'five');
 Observer.deleteProperty(object, 'five');
 ```
 
-...and alternatively:
+...or alternatively:
 
 ```js
 const $object = Observer.proxy(object);
@@ -358,9 +340,5 @@ delete $object.five;
 *TODO*
 
 ## Experimental Features
-
-*TODO*
-
-## Relationship with Other Concepts
 
 *TODO*
