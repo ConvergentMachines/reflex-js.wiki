@@ -1,16 +1,14 @@
-# Inside a Stateful Program
+# The Staeful JS Docs: Inside a Stateful Program
 
 > This is documentation for Stateful JS v3.x. (Looking for [v2.x](https://github.com/webqit/reflex-functions/wiki/v2.x)?)
 
-**[Project](https://github.com/webqit/stateful-js) • [Idea](https://github.com/webqit/stateful-js#idea) • [Overview](https://github.com/webqit/stateful-jss#overview) • [Polyfill](https://github.com/webqit/stateful-js#polyfill) • [Discusions](https://github.com/webqit/stateful-js/discussions) • [Issues](https://github.com/webqit/stateful-js/issues)**
-
 ## Sensitivity
 
-That Stateful programs can statically reflect changes is all based on the individual expression or language construct **staying sensitive to their own dependencies and reflecting any changes to those**! (Each one, in a sense, contributing their part to keep overall program state up to date!)
+Stateful programs are able to statically reflect changes to state by having the individual expression or language construct **stay sensitive to their own dependencies and self-update**! (Each one, in a sense, contributing their part to keep overall program state up to date!)
 
 ### ...with Arbitrary Expressions and Statements
 
-With any expression or statement, but with the exception of `const` declarations, any variables or object properties referenced from any part of the expression or statement are a *dependency* to the expression or statement, and these stay sensitive to those dependencies.
+With arbitrary expressions and statements, but with the exception of `const` declarations, any references to variables or object properties are a *dependency* to the expression or statement, and these stay sensitive to those dependencies.
 
 Now, all four examples below carry this one idea - of having a reference to variables `var1` and `var2` and automatically evaluating again to reflect any changes to those:
 
