@@ -2,57 +2,65 @@
 
 > This is documentation for Stateful JS v3.x. (Looking for [v2.x](https://github.com/webqit/reflex-functions/wiki/v2.x)?)
 
-## Sensitivity
+## Reactivity
 
-Stateful programs are able to statically reflect changes to state by having the individual expression or language construct **stay sensitive to their own dependencies and self-update**! (Each one, in a sense, contributing their part to keep overall program state up to date!)
+References to some existing value (or data, or "state") held in a variable or object property are what links the different parts of a programs together! Changes happening on those references are the singular basis for reactivity across a Stateful program! Generally, with every reference made to something, reactivity is intrinsic!
 
-### ...with Arbitrary Expressions and Statements
+Here, unlike in a regular program where references are looked up one-off, references stay *sensitive* to changes on the values they point to and trigger a *reflow* of any new value in the immediate logic!
 
-With arbitrary expressions and statements, but with the exception of `const` declarations, any references to variables or object properties are a *dependency* to the expression or statement, and these stay sensitive to those dependencies.
+For example:
 
-Now, all four examples below carry this one idea - of having a reference to variables `var1` and `var2` and automatically evaluating again to reflect any changes to those:
+With each reference made below, an update will trigger a data reflow in the respective statement, getting their own "end state" updated:
+
+<details><summary>Code</summary>
 
 ```js
-// A local declaration
+// "var1" and "var2" in this case
 let var3 = var1 + var2;
 ```
 
 ```js
-// A call expression
+// "var1" and "var2" in this case
 console.log(var1, var2);
 ```
 
 ```js
-// An object instantiation
+// "var1" and "var2" in this case
 var3 = new Component(var1, var2);
 ```
 
 ```js
-// The base path in a mutation
+// "var1" and "var2" in this case
 var1.prop = 2;
 delete var2.prop;
 ```
 
 ```js
-// Etc.
+// "var1" and "var2" in this case
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
-### ...with Control Structures
+</details>
 
-With control structures: conditionals and loops, reflection is anchored on the "control" part of the construct (which controls how the body of the construct is executed).
+For control structures - conditionals and loops, we get equivalent behaviour with references made at the *top-level* area of the construct, while leaving those in the *body* area to function at the level of their respective statement or construct. Here, changes at these *top-level* areas will trigger a block-level update.
 
-<details><summary>For conditionals, that's the part where you have the "test" expression.</summary>
+For example:
+
+With each reference made below, an update will cause the respective construct to automatically re-evaluate, getting the relevant branch of the construct re-run:
+
+<details><summary>Code</summary>
 
 ```js
 // "testExpr" in this case
 if (testExpr) {
-  // Body
+  // Consequent branch
+} else {
+  // Alternate branch
 }
 ```
 
 ```js
-// All of "testExpr", "case1", "case2" in this case
+// "testExpr", "case1" and "case2" in this case
 switch(testExpr) {
   case case1:
     // Branch 1
@@ -65,7 +73,34 @@ switch(testExpr) {
 
 </details>
 
-<details><summary>For loops, that's the part where you have the parameters of the loop.</summary>
+<details><summary>Code</summary>
+
+```js
+// "var1" and "var2" in this case
+if (var1 && var2) {
+  // Consequent branch
+} else {
+  // Alternate branch
+}
+```
+
+```js
+// "var1" and "var2" in this case
+switch(var1) {
+  case 100:
+    // Branch 1
+    break;
+  case var2:
+    // Branch 2
+    break;
+}
+```
+
+</details>
+
+And here, for each reference made below, an update will cause the respective construct to automatically re-evaluate, getting the loop re-run:
+
+<details><summary>Code</summary>
 
 ```js
 // "testExpr" in this case
@@ -82,88 +117,87 @@ do {
 ```
 
 ```js
-// All of "initExpr", "testExpr", "updateExpr" in this case
-for (initExpr; testExpr; updateExpr) {
+// "testExpr" in this case
+for ( /*initExpr*/; testExpr; /*updateExpr*/) {
   // Body
 }
 ```
 
 ```js
 // "iteratee" in this case
-for (x of iteratee) {
+for (let val of iteratee) {
   // Body
 }
 ```
 
 ```js
 // "iteratee" in this case
-for (x in iteratee) {
+for (let key in iteratee) {
   // Body
 }
 ```
 
 </details>
 
-
-Here, any variables or object properties referenced from these "control" part of the constructs are a *dependency* to the construct, and these stay sensitive to those dependencies.
-
-Now, all four examples below carry this one idea - of having a reference to variables `var1` and `var2` (or, in the last case, just `var1`) and automatically evaluating again to reflect any changes to those:
+<details><summary>Code</summary>
 
 ```js
-if (var1 && var2) {
-  // Consequent branch
-} else {
-  // Alternate branch
+// "var1" and "var2" in this case
+for (let count = var1; count < var2; count++) {
+  // Body
 }
 ```
 
 ```js
-switch(var1) {
-  case 100:
-    // Branch 1
-    break;
-  case var2:
-    // Branch 2
-    break;
-}
-```
-
-```js
+// "var1" and "var2" in this case
 for (const val of [var1, var2]) {
   // Body
 }
 ```
 
 ```js
+// "var1" in this case
 for (const key in var1) {
   // Body
 }
 ```
 
-On each of the said reevaluations above, the body of the given construct is executed as a whole.
+</details>
 
-But as for other changes that may need to be reflected in the body area afterwards, those will happen *statically* at the level of the individual expressions. (Control structures just only respond to changes happening to the "control" parameters themselves!)
+Now, given the fact that reactivity in the *body* area of a block-level construct happens at the level of the individual statement or construct, the common scenario of a nested "if" construct would actually represent independent units of reactivity!
 
-Following the same principle, control structures nested within other control structures (as with a nested `if` construct) will work independently to reflect their own changes at whatever level they are in the heirarchy.
+For example:
+
+Being itself a statement within a block, the child construct below will function independently - although, for as long as that containing branch in the overall hierarchy remains active:
+
+<details><summary>Code</summary>
 
 ```js
-if (var1) {
+// Parent construct
+if (testExpr1) {
   // Consequent branch
 } else {
   // Alternate branch
-  if (var2) {
+  // Child construct
+  if (testExpr2) {
     // Consequent branch
+  } else {
+    // Alternate branch
   }
 }
 ```
 
-<details><summary>See equivalent layout</summary>
+*An alternative layout would be:*
+
 
 ```js
-if (var1) {
+// Parent construct
+if (testExpr1) {
   // Consequent branch
-} else if (var2) {
+} else if (testExpr2) {
   // Consequent branch
+} else {
+  // Alternate branch
 }
 ```
 
@@ -177,7 +211,7 @@ Generally, Stateful programs will reflect changes at the level of the individual
 
 Whereas destructuring assignments may appear as one expression, the runtime correctly understands them as syntax sugars for multiple assignments and treats them as such.
 
-Thus, below, case 1 is granularly equivalent to case 2:
+Now, below, case 1 is granularly equivalent to case 2:
 
 ```js
 let { prop1, prop2, prop3: prop3Alias } = object;
@@ -191,11 +225,11 @@ let prop3Alias = object.prop3;
 
 Above, each declaration in case 1 is still able to function independently and reflect their own corresponding property in `object` independently.
 
-#### ...with Rest Assignments
+#### ...with Rest Operators
 
-Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugars for multiple assignments and treats them as such.
+Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugars for working with a portion of an object and treats them as such.
 
-Thus, below, case 1 is granularly equivalent to case 2:
+Now, below, case 1 is granularly equivalent to case 2:
 
 ```js
 let { prop1, ...rest } = object;
@@ -209,9 +243,9 @@ let prop2 = object.prop2;
 let prop3Alias = object.prop3;
 ```
 
-Above, the `rest` variable in case 1 comes, not as a one-time copy of the implied portion of `object`, but as a live mirror of that portion of `object`, such that an update to `object.prop3` is still automatically reflected by prop3Alias.
+Above, to retain reactivity in case 1, the `rest` variable is implemented, not as a one-time copy of the implied portion of `object`, but as a live mirror of that portion of `object`, such that an update to `object.prop3` is still automatically flow through to the `prop3Alias` declaration.
 
-In fact, should `object` eventually have `prop4`, `rest` would also have `prop4`, and you could do:
+In fact, should `object` eventually have `prop4`, `rest` would also have `prop4`, and we could do:
 
 ```js
 let prop4 = rest.prop4;
@@ -227,9 +261,9 @@ function** bar(a, b, ...rest) {
 
 #### ...with Iterators
 
-Whereas loops will generally rerun on updates to their "control" parameters, the `for ... of` and `for ... in` loops have an extra level of sensitivity with their *iteratee*: in-place mutations (additions and removals) are reactive and *statically* reflected! This lets us have "live" lists and all sorts of things!
+Whereas loops will generally rerun on updates to their top-level parameters, the `for ... of` and `for ... in` loops have an extra level of sensitivity with their *iteratee*: in-place mutations (additions and removals) are reactive and *statically* reflected! This lets us have "live" lists and all sorts of things!
 
-Below, subsequent additions to `items` are reflected without restarting the loop:
+Now, below, subsequent additions to `items` are reflected without restarting the loop:
 
 ```js
 let items = ['one', 'two', 'three'];
@@ -243,15 +277,13 @@ items.push('four');
 items.push('five', 'six');
 ```
 
-and any deletions from `items` will automatically be reflected:
+And any deletions from `items` will automatically be reflected:
 
-Here, the corresponding "round" in the loop is "deactivate", freeing up any relationships that may have been made on that round.
-
-But any expression in the deactivated round that may have referenced the now undefined variable `item` (in this case, the `console.log()` expression) would have been triggered before the round dies. This gives us an opportunity to remove associated DOM elements, for example.
+Here, the corresponding "round" in the loop is "deactivate", freeing up any relationships that may have been made on that round. Meanwhile any expression in the deactivated round that may be referencing the now undefined variable item (in this case, the `console.log()` expression) would have been triggered with `undefined` before the round dies. This gives us an opportunity to remove associated DOM elements, for example.
 
 <details><summary>Examples</summary>
 
-Here are rudimentry live lists examples wherein any additions or deletions are automatically reflected in the UI.
+Here are rudimentary live lists examples wherein any additions or deletions are automatically reflected in the UI.
 
 For `for ... of` loops, we detect deletions by testing `item === undefined`!
 
@@ -316,7 +348,7 @@ Observer.set(object, 'five', 'five');
 Observer.deleteProperty(object, 'five');
 ```
 
-...or alternatively:
+*Or alternatively:*
 
 ```js
 const $object = Observer.proxy(object);
