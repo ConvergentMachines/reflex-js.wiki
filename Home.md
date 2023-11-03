@@ -158,8 +158,6 @@ For example:
 
 Being itself a statement within a block, the child construct below will function independently - although, for as long as that containing branch in the overall hierarchy remains active:
 
-<details><summary>Code</summary>
-
 ```js
 // Parent construct
 if (testExpr1) {
@@ -175,8 +173,7 @@ if (testExpr1) {
 }
 ```
 
-*Or alternatively:*
-
+<details><summary>See equivalent layout</summary>
 
 ```js
 // Parent construct
