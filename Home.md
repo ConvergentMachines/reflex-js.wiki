@@ -13,28 +13,28 @@ For example:
 With each reference made below, an update will trigger a data reflow in the respective statement, getting their own "end state" updated:
 
 ```js
-// "var1" and "var2" in this case
+// "var1" and "var2" being the references in this case
 let var3 = var1 + var2;
 ```
 
 ```js
-// "var1" and "var2" in this case
+// "var1" and "var2" being the references in this case
 console.log(var1, var2);
 ```
 
 ```js
-// "var1" and "var2" in this case
+// "var1" and "var2" being the references in this case
 var3 = new Component(var1, var2);
 ```
 
 ```js
-// "var1" and "var2" in this case
+// "var1" and "var2" being the references in this case
 var1.prop = 2;
 delete var2.prop;
 ```
 
 ```js
-// "var1" and "var2" in this case
+// "var1" and "var2" being the references in this case
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
@@ -45,7 +45,7 @@ For example:
 With each reference made below, an update will cause the respective construct to automatically re-evaluate, getting the relevant branch of the construct re-run:
 
 ```js
-// "testExpr" in this case
+// "testExpr" being the reference in this case
 if (testExpr) {
   // Consequent branch
 } else {
@@ -54,7 +54,7 @@ if (testExpr) {
 ```
 
 ```js
-// "testExpr", "case1" and "case2" in this case
+// "testExpr", "case1" and "case2" being the references in this case
 switch(testExpr) {
   case case1:
     // Branch 1
@@ -68,7 +68,7 @@ switch(testExpr) {
 <details><summary>More examples</summary>
 
 ```js
-// "var1" and "var2" in this case
+// "var1" and "var2" being the references in this case
 if (var1 && var2) {
   // Consequent branch
 } else {
@@ -77,7 +77,7 @@ if (var1 && var2) {
 ```
 
 ```js
-// "var1" and "var2" in this case
+// "var1" and "var2" being the references in this case
 switch(var1) {
   case 100:
     // Branch 1
@@ -90,38 +90,38 @@ switch(var1) {
 
 </details>
 
-And here, for each reference made below, an update will cause the respective construct to automatically re-evaluate, getting the loop re-run:
+And here in the case of loops, for each reference made below, an update will cause the respective construct to automatically re-evaluate, getting the loop re-run:
 
 ```js
-// "testExpr" in this case
+// "testExpr" being the reference in this case
 while(testExpr) {
   // Body
 }
 ```
 
 ```js
-// "testExpr" in this case
+// "testExpr" being the reference in this case
 do {
   // Body
 } while(testExpr);
 ```
 
 ```js
-// "testExpr" in this case
+// "testExpr" being the reference in this case
 for ( /*initExpr*/; testExpr; /*updateExpr*/) {
   // Body
 }
 ```
 
 ```js
-// "iteratee" in this case
+// "iteratee" being the reference in this case
 for (let val of iteratee) {
   // Body
 }
 ```
 
 ```js
-// "iteratee" in this case
+// "iteratee" being the reference in this case
 for (let key in iteratee) {
   // Body
 }
@@ -130,21 +130,21 @@ for (let key in iteratee) {
 <details><summary>More examples</summary>
 
 ```js
-// "var1" and "var2" in this case
+// "var1" and "var2" being the references in this case
 for (let count = var1; count < var2; count++) {
   // Body
 }
 ```
 
 ```js
-// "var1" and "var2" in this case
+// "var1" and "var2" being the references in this case
 for (const val of [var1, var2]) {
   // Body
 }
 ```
 
 ```js
-// "var1" in this case
+// "var1" being the reference in this case
 for (const key in var1) {
   // Body
 }
@@ -152,7 +152,7 @@ for (const key in var1) {
 
 </details>
 
-Now, given the fact that reactivity in the *body* area of a block-level construct happens at the level of the individual statement or construct, the common scenario of a nested "if" construct would actually represent independent units of reactivity!
+Now, given the fact that reactivity in the *body* area of a block-level construct happens at the level of the individual statement or construct, the common scenario of a nested "if" construct are really independent units of reactivity!
 
 For example:
 
@@ -190,19 +190,19 @@ if (testExpr1) {
 
 ## Granularity
 
-Generally, while it may seem that Stateful programs reflect changes at the level of the individual expressions or statements, updates actually happen at the granularity of data flow. So, sometimes, where an update affects only a part of an expression or statement, that relevant part is what reflects the change.
+Generally, while it may seem that Stateful programs reflect changes at the level of the individual expressions or statements, updates actually happen at the granularity of data flow. So, sometimes, where an update affects only a part of an expression or statement, just that relevant part is what reflects the change.
 
-### Destructuring Assignments
+### ...with Destructuring Assignments
 
 Whereas destructuring assignments may appear as one expression, the runtime correctly understands them as syntax sugars for multiple assignments and treats them as such.
 
-Thus, in the declaration below, a change to `object.prop2`, for example, is reflected only by `prop2`, instead having the entire statement re-evaluated:
+Thus, in the declaration below, a change to `object.prop2`, for example, is reflected only by the `prop2` declaration, instead of having the entire statement re-evaluated:
 
 ```js
 let { prop1, prop2, prop3: prop3Alias } = object;
 ```
 
-Generally, destructuring assignments work at the same level of granularly as standalone assignment:
+Generally, destructuring assignments work at the same level of granularly as standalone assignments:
 
 ```js
 let prop1 = object.prop1;
@@ -212,9 +212,9 @@ let prop3Alias = object.prop3;
 
 #### ...with Rest Operators
 
-Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugars for working with a portion of an object and treats them as such.
+Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugars for multiple properties of an object and treats them as such.
 
-Thus, in the declaration below, a change to `object.prop2`, for example, is still possibly reflected by `prop2`:
+Thus, in the declaration below, a change to `object.prop2`, for example, is still possibly reflected by the `prop2` declaration:
 
 ```js
 let { prop1, ...rest } = object;
@@ -222,15 +222,15 @@ let prop2 = rest.prop2;
 let prop3Alias = rest.prop3;
 ```
 
-That's because, *rest* elements are implemented, not as one-time copy of the implied portion of `object`, but as live mirror of that portion of `object`, such that an update to that part of object is still automatically mirrored by the *rest* element.
+That's because, *rest* elements are implemented, not as a one-time copy of the implied portion of `object`, but as a live mirror of that portion of `object`, such that an update to that part of object is still automatically mirrored by the *rest* element.
 
-So, should `object` eventually have `prop4`, `rest` would also have `prop4`, and we could as well have reactivity in tact with:
+So, should `object` eventually get new properties, `rest` would also have the same, and we could as well have reactivity in tact with something like:
 
 ```js
 let prop4 = rest.prop4;
 ```
 
-Generally, *rest* elements are as reactively transparent as when you work directly with the original object:
+Generally, *rest* elements are as reactively transparent as when working directly with the original object:
 
 ```js
 let prop1 = object.prop1;
