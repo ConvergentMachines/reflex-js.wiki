@@ -12,8 +12,6 @@ For example:
 
 With each reference made below, an update will trigger a data reflow in the respective statement, getting their own "end state" updated:
 
-<details><summary>Code</summary>
-
 ```js
 // "var1" and "var2" in this case
 let var3 = var1 + var2;
@@ -40,15 +38,11 @@ delete var2.prop;
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
-</details>
-
 For control structures - conditionals and loops, we get equivalent behaviour with references made at the *top-level* area of the construct, while leaving those in the *body* area to function at the level of their respective statement or construct. Here, changes at these *top-level* areas will trigger a block-level update.
 
 For example:
 
 With each reference made below, an update will cause the respective construct to automatically re-evaluate, getting the relevant branch of the construct re-run:
-
-<details><summary>Code</summary>
 
 ```js
 // "testExpr" in this case
@@ -71,9 +65,7 @@ switch(testExpr) {
 }
 ```
 
-</details>
-
-<details><summary>Code</summary>
+<details><summary>More examples</summary>
 
 ```js
 // "var1" and "var2" in this case
@@ -99,8 +91,6 @@ switch(var1) {
 </details>
 
 And here, for each reference made below, an update will cause the respective construct to automatically re-evaluate, getting the loop re-run:
-
-<details><summary>Code</summary>
 
 ```js
 // "testExpr" in this case
@@ -137,9 +127,7 @@ for (let key in iteratee) {
 }
 ```
 
-</details>
-
-<details><summary>Code</summary>
+<details><summary>More examples</summary>
 
 ```js
 // "var1" and "var2" in this case
@@ -187,7 +175,7 @@ if (testExpr1) {
 }
 ```
 
-*An alternative layout would be:*
+*Or alternatively:*
 
 
 ```js
@@ -205,17 +193,19 @@ if (testExpr1) {
 
 ## Granularity
 
-Generally, Stateful programs will reflect changes at the level of the individual expressions or statements. But sometimes, it also becomes necessary to get more granular with certain concepts or language constructs.
+Generally, while it may seem that Stateful programs reflect changes at the level of the individual expressions or statements, updates actually happen at the granularity of data flow. So, sometimes, where an update affects only a part of an expression or statement, that relevant part is what reflects the change.
 
-### ...with Destructuring Assignments
+### Destructuring Assignments
 
 Whereas destructuring assignments may appear as one expression, the runtime correctly understands them as syntax sugars for multiple assignments and treats them as such.
 
-Now, below, case 1 is granularly equivalent to case 2:
+Thus, in the declaration below, a change to `object.prop2`, for example, is reflected only by `prop2`, instead having the entire statement re-evaluated:
 
 ```js
 let { prop1, prop2, prop3: prop3Alias } = object;
 ```
+
+Generally, destructuring assignments work at the same level of granularly as standalone assignment:
 
 ```js
 let prop1 = object.prop1;
@@ -223,13 +213,11 @@ let prop2 = object.prop2;
 let prop3Alias = object.prop3;
 ```
 
-Above, each declaration in case 1 is still able to function independently and reflect their own corresponding property in `object` independently.
-
 #### ...with Rest Operators
 
 Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugars for working with a portion of an object and treats them as such.
 
-Now, below, case 1 is granularly equivalent to case 2:
+Thus, in the declaration below, a change to `object.prop2`, for example, is still possibly reflected by `prop2`:
 
 ```js
 let { prop1, ...rest } = object;
@@ -237,33 +225,27 @@ let prop2 = rest.prop2;
 let prop3Alias = rest.prop3;
 ```
 
+That's because, *rest* elements are implemented, not as one-time copy of the implied portion of `object`, but as live mirror of that portion of `object`, such that an update to that part of object is still automatically mirrored by the *rest* element.
+
+So, should `object` eventually have `prop4`, `rest` would also have `prop4`, and we could as well have reactivity in tact with:
+
+```js
+let prop4 = rest.prop4;
+```
+
+Generally, *rest* elements are as reactively transparent as when you work directly with the original object:
+
 ```js
 let prop1 = object.prop1;
 let prop2 = object.prop2;
 let prop3Alias = object.prop3;
 ```
 
-Above, to retain reactivity in case 1, the `rest` variable is implemented, not as a one-time copy of the implied portion of `object`, but as a live mirror of that portion of `object`, such that an update to `object.prop3` is still automatically flow through to the `prop3Alias` declaration.
-
-In fact, should `object` eventually have `prop4`, `rest` would also have `prop4`, and we could do:
-
-```js
-let prop4 = rest.prop4;
-```
-
-This remains the idea with *rest* parameters in Stateful Functions:
-
-```js
-function** bar(a, b, ...rest) {
-  // Body
-}
-```
-
 #### ...with Iterators
 
-Whereas loops will generally rerun on updates to their top-level parameters, the `for ... of` and `for ... in` loops have an extra level of sensitivity with their *iteratee*: in-place mutations (additions and removals) are reactive and *statically* reflected! This lets us have "live" lists and all sorts of things!
+Whereas `for ... of` and `for ... in` loops will generally rerun on *whole* updates to their *iteratee*, they are also sensitive to *in-place* mutations (additions and removals) on *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of things like that!
 
-Now, below, subsequent additions to `items` are reflected without restarting the loop:
+Below, subsequent additions to `items` are reflected without restarting the loop:
 
 ```js
 let items = ['one', 'two', 'three'];
@@ -277,7 +259,7 @@ items.push('four');
 items.push('five', 'six');
 ```
 
-And any deletions from `items` will automatically be reflected:
+<details><summary>And any deletions from `items` will also automatically be reflected</summary>
 
 Here, the corresponding "round" in the loop is "deactivate", freeing up any relationships that may have been made on that round. Meanwhile any expression in the deactivated round that may be referencing the now undefined variable item (in this case, the `console.log()` expression) would have been triggered with `undefined` before the round dies. This gives us an opportunity to remove associated DOM elements, for example.
 
@@ -356,6 +338,8 @@ $object.four = 'four';
 $object.five = 'five';
 delete $object.five;
 ```
+
+</details>
 
 </details>
 
