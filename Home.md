@@ -1,4 +1,4 @@
-# The Staeful JS Docs: Inside a Stateful Program
+# Inside a Stateful Program
 
 > This is documentation for Stateful JS v3.x. (Looking for [v2.x](https://github.com/webqit/reflex-functions/wiki/v2.x)?)
 
