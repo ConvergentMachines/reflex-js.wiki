@@ -4,7 +4,7 @@
 
 ## Reactivity
 
-References to some existing value (or data, or "state") held in a variable or object property are what links the different parts of a programs together! Changes happening on those references are the singular basis for reactivity across a Stateful program! Generally, with every reference made to something, reactivity is intrinsic!
+References to some existing value (or data, or "state") held in a variable or object property are what links the different parts of a programs together! Changes happening on those references are the singular basis for reactivity across a Stateful program! Generally, with every reference made to something, reactivity is implicit!
 
 Here, unlike in a regular program where references are looked up one-off, references stay *sensitive* to changes on the values they point to and trigger a *reflow* of any new value in the immediate logic!
 
