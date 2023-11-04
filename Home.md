@@ -471,7 +471,7 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
 
 2. For "early returns", the idea remains [the normal control flow behaviour](#flow-control) in Stateful programs: **_automatically_ taking a different execution path as state changes invalidate the conditions for the initial execution path**!
 
-    Thus, to whatever extent the situation calls for "early returns", e.g. [in flattening "if/else" constructs](https://gomakethings.com/the-early-return-pattern-in-javascript/), game on! you get the same behaviour!
+    Thus, to whatever extent the situation calls for "early returns", e.g. [in flattening "if/else" constructs](https://gomakethings.com/the-early-return-pattern-in-javascript/), game on! you get the same behaviour as when you use multiple nested "if/else" constructs!
   
     Here, the code downstream at each level is automatically executed when the conditions for an "early return" changes:
 
