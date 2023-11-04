@@ -369,11 +369,11 @@ But that's tons of manual work and overheads dramatically cut with a little dose
 
 Yet, the story of "state-sensitive" control flow wouldn't be complete without having other flow control mechanisms: *`return`, `continue`, and `break` statements* in the equation!
 
-#### Early Returns
+#### ...with Early Returns
 
-#### *Continue* Statements
+#### ...with *Continue* Statements
 
-#### *Break* Statements
+#### ...with *Break* Statements
 
 ### Update Model
 
