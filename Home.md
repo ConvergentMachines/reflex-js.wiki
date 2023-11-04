@@ -375,9 +375,9 @@ Yet, the story of "state-sensitive" control flow wouldn't be complete without th
 
 ### ...with the *Return* Statement
 
-The `return` statement is how we get execution to terminate within a running function and get *control* passed, optionally along with *data*, back to its caller. But while this spells the end of the story for a regular function, this is only a case in time for Stateful functions; *state* may, for some valid reason, still change within a function post-return, and in that case...
+The `return` statement is how we get execution to terminate within a running function and get *control* passed, optionally along with *data*, back to its caller. But while this spells the end of the story for regular functions, this is only a case in time for Stateful functions; *state* may, for some valid reasons, still change within a function post-return, and in that case...
 
-1. state changes may invalidate the initial *return value*:
+1. State changes may invalidate the initial *return value*:
 
     ```js
     function program() {
@@ -391,7 +391,7 @@ The `return` statement is how we get execution to terminate within a running fun
     let returnValue = program();
     ```
   
-    and accounting for such changes would ordinarily require designing for "streaming returns":
+    and accounting for such changes (i.e. designing for "streaming returns") would ordinarily require a callback-based communication model:
     
     <details><summary>Code</summary>
      
@@ -413,7 +413,7 @@ The `return` statement is how we get execution to terminate within a running fun
   
     </details>
 
-2. for "early returns", state changes may invalidate the conditions for the given execution path:
+2. For "early returns", state changes may invalidate the conditions for the given execution path:
   
     ```js
     const condition = { value: true };
@@ -435,7 +435,7 @@ The `return` statement is how we get execution to terminate within a running fun
 
 Stateful programs would simply **_statically_ reflect those changes** in each case!
 
-1. For "return values", the `return` keyword in Stateful programs stays sensitive to changes on its given value and gets it reflected on the program's output:
+1. For "return values", the `return` keyword in Stateful programs stays sensitive to changes on its given value and gets it always reflected on the program's output:
   
     ```js
     function** program() {
