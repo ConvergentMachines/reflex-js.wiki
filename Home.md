@@ -346,7 +346,7 @@ delete $object.five;
 
 Stateful programs support everything JavaScript gives us for plotting program flow; i.e. the various control structures we have: conditionals and loops - with which, respectively, we get the flow of execution to either branch conditionally or loop continuously until a certain condition is met! And with reactivity in the equation, as seen above, we are able to do more: **get the program to _automatically_ take a different execution path as state changes invalidate the conditions for the initial execution path**!
 
-For example, in the "if" construct below, we ordinarily would need to re-invoking `program()` in whole, in order to have a different execution path when the condition (`condition.value`) is flipped:
+For example, in the "if" construct below, we ordinarily would need to re-invoke `program()` in whole, in order to have a different execution path when the condition (`condition.value`) is flipped:
 
 ```js
 const condition = { value: true };
