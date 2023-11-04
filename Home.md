@@ -365,11 +365,15 @@ program();
 setTimeout(() => condition.value = false);
 ```
 
-But that's tons of manual work and overheads dramatically cut with a little dose of reactivity in the equation! And that's Stateful programs automatically managing its own program flow for us!
+But that's tons of manual work and overheads dramatically cut with a little dose of reactivity! And that's Stateful programs automatically managing its own program flow for us!
 
+Yet, the story of "state-sensitive" control flow wouldn't be complete without having other flow control mechanisms: *`return`, `continue`, and `break` statements* in the equation!
 
+#### Early Returns
 
-*TODO*
+#### *Continue* Statements
+
+#### *Break* Statements
 
 ### Update Model
 
