@@ -379,124 +379,124 @@ The `return` statement is how we get execution to terminate within a running fun
 
 1. state changes may invalidate the initial *return value*:
 
-  ```js
-  function program() {
-    let returnValue = 0;
-    setInterval(() => returnValue++);
-    return returnValue;
-  }
-  ```
-
-  ```js
-  let returnValue = program();
-  ```
-
-  and accounting for such changes would ordinarily require designing for "streaming returns":
+    ```js
+    function program() {
+      let returnValue = 0;
+      setInterval(() => returnValue++);
+      return returnValue;
+    }
+    ```
+    
+    ```js
+    let returnValue = program();
+    ```
   
-  <details><summary>Code</summary>
-
-  ```js
-  function program(callback) {
-    let returnValue = 0;
-    setInterval(() => {
-      returnValue++;
-      callback(returnValue);
+    and accounting for such changes would ordinarily require designing for "streaming returns":
+    
+    <details><summary>Code</summary>
+     
+    ```js
+    function program(callback) {
+      let returnValue = 0;
+      setInterval(() => {
+        returnValue++;
+        callback(returnValue);
+      });
+    }
+    ```
+  
+    ```js
+    program((returnValue) => {
+      // Handle
     });
-  }
-  ```
-
-  ```js
-  program((returnValue) => {
-    // Handle
-  });
-  ```
-
-  </details>
+    ```
+  
+    </details>
 
 2. for "early returns", state changes may invalidate the conditions for the given execution path:
-
-  ```js
-  const condition = { value: true };
-  function program() {
-    if (condition.value) {
-      return 'Execution path with "early return".';
+  
+    ```js
+    const condition = { value: true };
+    function program() {
+      if (condition.value) {
+        return 'Execution path with "early return".';
+      }
+      ...more code downstream
+      return 'Execution path with "normal return".';
     }
-    ...more code downstream
-    return 'Execution path with "normal return".';
-  }
-  program();
-  ```
-
-  ```js
-  setTimeout(() => condition.value = false);
-  ```
-
-  and as with control structures generally, we ordinarily would need to re-invoke `program()` in whole, in order to have a different execution path!
+    program();
+    ```
+  
+    ```js
+    setTimeout(() => condition.value = false);
+    ```
+    
+    and as with control structures generally, we ordinarily would need to re-invoke `program()` in whole, in order to have a different execution path!
 
 Stateful programs would simply **_statically_ reflect those changes** in each case!
 
 1. For "return values", the `return` keyword in Stateful programs stays sensitive to changes on its given value and gets it reflected on the program's output:
-
-  ```js
-  function** program() {
-    let returnValue = 0;
-    setInterval(() => returnValue++);
-    return returnValue;
-  }
-  ```
-
-  ```js
-  let state = program();
-  // Log initial return value
-  console.log(state.value);
-  // Log subsequent return value
-  Observer.observe(state, 'value', e => {
-    console.log(e.value);
-  });
-  ```
-
-  and we could go without the `Observer.observe()` part when working with "live" properties like `state.value` from within a Stateful program itself:
-
-  <details><summary>Code</summary>
-
-  ```js
-  (function** () {
+  
+    ```js
+    function** program() {
+      let returnValue = 0;
+      setInterval(() => returnValue++);
+      return returnValue;
+    }
+    ```
+    
+    ```js
     let state = program();
-    // Log return value always
+    // Log initial return value
     console.log(state.value);
-  })();
-  ```
-
-  </details>
+    // Log subsequent return value
+    Observer.observe(state, 'value', e => {
+      console.log(e.value);
+    });
+    ```
+  
+    and we could go without the `Observer.observe()` part when working with "live" properties like `state.value` from within a Stateful program itself:
+  
+    <details><summary>Code</summary>
+  
+    ```js
+    (function** () {
+      let state = program();
+      // Log return value always
+      console.log(state.value);
+    })();
+    ```
+  
+    </details>
 
 2. For "early returns", the idea remains [the normal control flow behaviour](#flow-control) in Stateful programs: **_automatically_ taking a different execution path as state changes invalidate the conditions for the initial execution path**!
 
-  Thus, to whatever extent the situation calls for "early returns", e.g. [in flattening "if/else" constructs](https://gomakethings.com/the-early-return-pattern-in-javascript/), game on! you get the same behaviour!
+    Thus, to whatever extent the situation calls for "early returns", e.g. [in flattening "if/else" constructs](https://gomakethings.com/the-early-return-pattern-in-javascript/), game on! you get the same behaviour!
+  
+    Here, the code downstream at each level is automatically executed when the conditions for an "early return" changes:
 
-  Here, the code downstream at each level is automatically executed when the conditions for an "early return" changes:
-
-  ```js
-  if (!condition1) {
-    return;
-  }
-  ...code downstream:
-  if (!condition2) {
-    return;
-  }
-  ...code downstream:
-  if (condition3) {
-    if (!condition3_1) {
+    ```js
+    if (!condition1) {
       return;
     }
-    // Now, conditions 1, 2, 3, 3.1 have all been met.
-    // We can even now do streaming values
-    let returnValue = 0;
-    setInterval(() => returnValue++);
-    return returnValue;
-  }
-  // Condition 3 wasn't even met
-  doSomething();
-  ```
+    ...code downstream:
+    if (!condition2) {
+      return;
+    }
+    ...code downstream:
+    if (condition3) {
+      if (!condition3_1) {
+        return;
+      }
+      // Now, conditions 1, 2, 3, 3.1 have all been met.
+      // We can even now do streaming values
+      let returnValue = 0;
+      setInterval(() => returnValue++);
+      return returnValue;
+    }
+    // Condition 3 wasn't even met
+    doSomething();
+    ```
 
 ### ...with the *Continue* Statement
 
