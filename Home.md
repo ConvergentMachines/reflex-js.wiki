@@ -210,7 +210,7 @@ let prop2 = object.prop2;
 let prop3Alias = object.prop3;
 ```
 
-#### ...with Rest Operators
+### ...with Rest Operators
 
 Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugars for multiple properties of an object and treats them as such.
 
@@ -238,7 +238,7 @@ let prop2 = object.prop2;
 let prop3Alias = object.prop3;
 ```
 
-#### ...with Iterators
+### ...with Iterators
 
 Whereas `for ... of` and `for ... in` loops will generally rerun on *whole* updates to their *iteratee*, they are also sensitive to *in-place* mutations (additions and removals) on *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of things like that!
 
@@ -342,7 +342,7 @@ delete $object.five;
 
 </details>
 
-### Flow Control
+## Flow Control
 
 Stateful programs support everything JavaScript gives us for plotting program flow; i.e. the various control structures we have: conditionals and loops - with which, respectively, we get the flow of execution to either branch conditionally or loop continuously until a certain condition is met! And with reactivity in the equation, as seen above, we are able to do more: **get the program to _automatically_ take a different execution path as state changes invalidate the conditions for the initial execution path**!
 
@@ -367,15 +367,15 @@ setTimeout(() => condition.value = false);
 
 But that's tons of manual work and overheads dramatically cut with a little dose of reactivity! And that's Stateful programs automatically managing its own program flow for us!
 
-Yet, the story of "state-sensitive" control flow wouldn't be complete without having other flow control mechanisms: *`return`, `continue`, and `break` statements* in the equation!
+Yet, the story of "state-sensitive" control flow wouldn't be complete without the other flow control mechanisms: *the `return`, `continue`, and `break` statements*!
 
-#### ...with Early Returns
+### ...with Early Returns
 
-#### ...with *Continue* Statements
+### ...with *Continue* Statements
 
-#### ...with *Break* Statements
+### ...with *Break* Statements
 
-### Update Model
+## Update Model
 
 *TODO*
 
