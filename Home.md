@@ -6,11 +6,11 @@
 
 References to some existing value (or data, or "state") held in a variable or object property are what links the different parts of a programs together! Changes happening on those references are the singular basis for reactivity across a Stateful program! Generally, with every reference made to something, reactivity is implicit!
 
-Here, unlike in a regular program where references are looked up one-off, references stay *sensitive* to changes on the values they point to and trigger a *reflow* of any new value in the immediate logic!
+Here, unlike in a regular program where references are looked up one-off, references stay *sensitive* to changes on the values they point to and trigger a *reflow* of any new value within their immediate logic!
 
 For example:
 
-With each reference made below, an update will trigger a data reflow in the respective statement, getting their own "end state" updated:
+With each reference made below, an update will trigger a data reflow within their respective immediate statement, thus getting the statement's own "end state" updated:
 
 ```js
 // "var1" and "var2" being the references in this case
@@ -38,11 +38,13 @@ delete var2.prop;
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
+### ...with Control Structures
+
 For control structures - conditionals and loops, we get equivalent behaviour with references made at the *top-level* area of the construct, while leaving those in the *body* area to function at the level of their respective statement or construct. Here, changes at these *top-level* areas will trigger a block-level update.
 
 For example:
 
-With each reference made below, an update will cause the respective construct to automatically re-evaluate, getting the relevant branch of the construct re-run:
+With each reference made below, an update will cause the respective construct to automatically re-evaluate, thus getting the relevant branch of the construct re-run:
 
 ```js
 // "testExpr" being the reference in this case
@@ -90,7 +92,7 @@ switch(var1) {
 
 </details>
 
-And here in the case of loops, for each reference made below, an update will cause the respective construct to automatically re-evaluate, getting the loop re-run:
+And regarding loops, for each reference made below, an update will cause the respective construct to automatically re-evaluate, thus getting the loop re-run:
 
 ```js
 // "testExpr" being the reference in this case
@@ -152,7 +154,9 @@ for (const key in var1) {
 
 </details>
 
-Now, given the fact that reactivity in the *body* area of a block-level construct happens at the level of the individual statement or construct, the common scenario of a nested "if" construct are really independent units of reactivity!
+### ...with Nested Control Structures
+
+Here, given the fact that reactivity in the *body* area of a block-level construct happens at the level of the individual statement or construct, the common scenario of a nested "if" construct gives us a case of different, independent units of reactivity!
 
 For example:
 
