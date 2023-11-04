@@ -375,6 +375,17 @@ Yet, the story of "state-sensitive" control flow wouldn't be complete without th
 
 ### ...with the *Return* Statement
 
+The `return` statement is how we get *control* and, in optionally, *data*, passed from a running function back to its caller. Here, execution stops within the function and *control* is returned to the calling location along with any specified value. But while this spells the end of the story for a regular, this is only a case in time for Stateful functions; *state* may still change within a function post-return:
+
+```js
+function program() {
+  let returnValue = 0;
+  setInterval(() => returnValue++);
+  return returnValue;
+}
+let returnValue = program();
+```
+
 ### ...with the *Continue* Statement
 
 ### ...with the *Break* Statement
