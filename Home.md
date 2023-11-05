@@ -4,52 +4,53 @@
 
 ## Reactivity
 
-Imperative programs are a set of instructions that "act" on data - with some modifying given data (e.g. "set" and "delete" operations), and some relying on given data (e.g. "if" constructs)!
+Imperative programs are a set of instructions that "act" on data - with some modifying given data (e.g. "set" and "delete" operations), and some simply acting on given data (e.g. "if" constructs and other control structures)! Those datapoints are the singular basis for reactivity in Stateful programs! 
 
-References to some existing value (or data, or "state") held in a variable or object property are what links the different parts of a programs together! Changes happening on those references are the singular basis for reactivity across a Stateful program! Generally, with every reference made to something, reactivity is implicit!
-
-Here, unlike in a regular program where references are looked up one-off, references stay *sensitive* to changes on the values they point to and trigger a *reflow* of any new value within their immediate logic!
+Here, the individual instructions stay sensitive to their data dependencies with a view to "acting" again on any given change! Reactivity just becomes implicit with every data dependency!
 
 For example:
 
-With each reference made below, an update will trigger a data reflow within their respective immediate statement, thus getting the statement's own "end state" updated:
+With each instruction below, an update to a data dependency will trigger a "self re-evaluation", and for the instructions that modify state, said state is modified:
 
 ```js
-// "var1" and "var2" being the references in this case
+// "var1" and "var2" being the data dependencies in this case
+// and "var3" being new end state
 let var3 = var1 + var2;
 ```
 
 ```js
-// "var1" and "var2" being the references in this case
+// "var1" and "var2" being the data dependencies in this case
 console.log(var1, var2);
 ```
 
 ```js
-// "var1" and "var2" being the references in this case
+// "var1" and "var2" being the data dependencies in this case
+// and "var3" being new end state
 var3 = new Component(var1, var2);
 ```
 
 ```js
-// "var1" and "var2" being the references in this case
+// "var1" and "var2" being the data dependencies in this case
 var1.prop = 2;
 delete var2.prop;
 ```
 
 ```js
-// "var1" and "var2" being the references in this case
+// "var1" and "var2" being the data dependencies in this case
+// An "var3" being new end state
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
 ### ...with Control Structures
 
-For control structures - conditionals and loops, we get equivalent behaviour with references made at the *top-level* area of the construct, while leaving those in the *body* area to function at the level of their respective statement or construct. Here, changes at these *top-level* areas will trigger a block-level update.
+For control structures - conditionals and loops, we get equivalent behaviour with data dependencies at the *top-level* area of the construct, while leaving those in the *body* area to function at the level of their respective instruction. Here, changes at these *top-level* areas will trigger a block-level update.
 
 For example:
 
-With each reference made below, an update will cause the respective construct to automatically re-evaluate, thus getting the relevant branch of the construct re-run:
+With each data instruction below, an update to a data dependency will cause the respective construct to automatically re-evaluate, thus getting the relevant branch of the construct re-run:
 
 ```js
-// "testExpr" being the reference in this case
+// "testExpr" being the data dependency in this case
 if (testExpr) {
   // Consequent branch
 } else {
@@ -58,7 +59,7 @@ if (testExpr) {
 ```
 
 ```js
-// "testExpr", "case1" and "case2" being the references in this case
+// "testExpr", "case1" and "case2" being the data dependencies in this case
 switch(testExpr) {
   case case1:
     // Branch 1
@@ -72,7 +73,7 @@ switch(testExpr) {
 <details><summary>More examples</summary>
 
 ```js
-// "var1" and "var2" being the references in this case
+// "var1" and "var2" being the data dependencies in this case
 if (var1 && var2) {
   // Consequent branch
 } else {
@@ -81,7 +82,7 @@ if (var1 && var2) {
 ```
 
 ```js
-// "var1" and "var2" being the references in this case
+// "var1" and "var2" being the data dependencies in this case
 switch(var1) {
   case 100:
     // Branch 1
@@ -94,38 +95,38 @@ switch(var1) {
 
 </details>
 
-And regarding loops, for each reference made below, an update will cause the respective construct to automatically re-evaluate, thus getting the loop re-run:
+And in the case of loops, for each instruction below, an update to a data dependency will cause the respective construct to automatically re-evaluate, thus getting the loop re-run:
 
 ```js
-// "testExpr" being the reference in this case
+// "testExpr" being the data dependency in this case
 while(testExpr) {
   // Body
 }
 ```
 
 ```js
-// "testExpr" being the reference in this case
+// "testExpr" being the data dependency in this case
 do {
   // Body
 } while(testExpr);
 ```
 
 ```js
-// "testExpr" being the reference in this case
+// "testExpr" being the data dependency in this case
 for ( /*initExpr*/; testExpr; /*updateExpr*/) {
   // Body
 }
 ```
 
 ```js
-// "iteratee" being the reference in this case
+// "iteratee" being the data dependency in this case
 for (let val of iteratee) {
   // Body
 }
 ```
 
 ```js
-// "iteratee" being the reference in this case
+// "iteratee" being the data dependency in this case
 for (let key in iteratee) {
   // Body
 }
@@ -134,21 +135,21 @@ for (let key in iteratee) {
 <details><summary>More examples</summary>
 
 ```js
-// "var1" and "var2" being the references in this case
+// "var1" and "var2" being the data dependencies in this case
 for (let count = var1; count < var2; count++) {
   // Body
 }
 ```
 
 ```js
-// "var1" and "var2" being the references in this case
+// "var1" and "var2" being the data dependencies in this case
 for (const val of [var1, var2]) {
   // Body
 }
 ```
 
 ```js
-// "var1" being the reference in this case
+// "var1" being the data dependency in this case
 for (const key in var1) {
   // Body
 }
