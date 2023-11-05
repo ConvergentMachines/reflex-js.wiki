@@ -477,16 +477,16 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
 
     ```js
     if (!condition1) {
-      return;
+      return 'Condition 1 not met';
     }
     ...code downstream:
     if (!condition2) {
-      return;
+      return 'Condition 2 not met';
     }
     ...code downstream:
     if (condition3) {
       if (!condition3_1) {
-        return;
+        return 'Condition 3 met, but not 3.1';
       }
       // Now, conditions 1, 2, 3, 3.1 have all been met.
       // We can even now do streaming values
@@ -497,6 +497,8 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
     // Condition 3 wasn't even met
     doSomething();
     ```
+
+    and the program's overall output - `state.value` - will always continue to reflect the corresponding return value at any given point!
 
 ### ...with the *Continue* Statement
 
