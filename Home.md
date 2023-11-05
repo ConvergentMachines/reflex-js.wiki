@@ -348,9 +348,9 @@ delete $object.five;
 
 ## Flow Control
 
-Stateful programs support everything JavaScript gives us for plotting program flow; i.e. the various control structures we have: conditionals and loops - with which, respectively, we get the flow of execution to either branch conditionally or loop continuously until a certain condition is met! And with reactivity in the equation, as seen above, we are able to do more: **get the program to _automatically_ take a different execution path as state changes invalidate the conditions for the initial execution path**!
+Stateful programs support everything JavaScript gives us for plotting program flow; i.e. the various control structures we have: conditionals and loops - with which, respectively, we get the flow of execution to either branch conditionally or loop continuously until a certain condition is met! And with reactivity in the picture, as seen above, we are able to do more: **get the program to _automatically_ take a different execution path as state changes invalidate the conditions for the initial execution path**!
 
-For example, in the "if" construct below, we ordinarily would need to re-invoke `program()` in whole, in order to have a different execution path when the condition (`condition.value`) is flipped:
+For example, in the "if" construct below, we ordinarily would need to re-invoke `program()` in whole, in order to have a different execution path for when the condition (`condition.value`) is flipped:
 
 ```js
 const condition = { value: true };
@@ -369,13 +369,13 @@ program();
 setTimeout(() => condition.value = false);
 ```
 
-But that's tons of manual work and overheads dramatically cut with a little dose of reactivity! And that's Stateful programs automatically managing its own program flow for us!
+But that's potentially tons of manual work and overheads dramatically cut with a little dose of reactivity! And that's Stateful programs automatically managing their own flow for us!
 
-Yet, the story of "state-sensitive" control flow wouldn't be complete without the other flow control mechanisms: *the `return`, `continue`, and `break` statements*!
+Yet, the story of "state-sensitive" control flow wouldn't be complete without the other flow control mechanisms coming in: *the `return`, `continue`, and `break` statements*!
 
 ### ...with the *Return* Statement
 
-The `return` statement is an instruction to terminate execution within a running function and get *control* passed, optionally along with *data*, back to its caller. But while this spells the end of the story for regular functions, this is only another "instruction" for Stateful functions, on which we could also have reactivity! *State* may, for some valid reasons, still change within a function post-return, and in that case...
+The `return` statement is an instruction to terminate execution within a running function and get *control* passed, optionally along with *data*, back to its caller. But while this spells the end of the story for regular functions, this is only another "instruction" for Stateful functions - on which we could also have reactivity! It's logical: *state* may, for some valid reasons, still change within a function post-return; and in that case...
 
 1. State changes may invalidate the initial *return value*:
 
@@ -435,7 +435,7 @@ The `return` statement is an instruction to terminate execution within a running
 
 Stateful programs would simply **_statically_ reflect those changes** in each case!
 
-1. For "return values", the `return` keyword in Stateful programs stays sensitive to changes on its given value and gets it always reflected on the program's output:
+1. For "return values", the `return` instruction in Stateful programs is sensitive to changes on its given value and gets any subsequent update reflected on the program's output:
   
     ```js
     function** program() {
@@ -455,7 +455,7 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
     });
     ```
   
-    and we could go without the `Observer.observe()` part when working with "live" properties like `state.value` from within a Stateful program itself:
+    and we could go without the `Observer.observe()` part when working with `state.value` (being a "live" property) from within a Stateful program itself:
   
     <details><summary>Code</summary>
   
@@ -471,9 +471,9 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
 
 2. For "early returns", the idea remains [the normal control flow behaviour](#flow-control) in Stateful programs: **_automatically_ taking a different execution path as state changes invalidate the conditions for the initial execution path**!
 
-    Thus, to whatever extent the situation calls for "early returns", e.g. [in flattening "if/else" constructs](https://gomakethings.com/the-early-return-pattern-in-javascript/), game on! you get the same behaviour as when you use multiple nested "if/else" constructs!
+    Thus, to whatever extent that the situation calls for "early returns", e.g. [in flattening "if/else" constructs](https://gomakethings.com/the-early-return-pattern-in-javascript/), game on! you get the same behaviour as when you use multiple nested "if/else" constructs!
   
-    Here, the code downstream at each level is automatically executed when the conditions for an "early return" changes:
+    Here, the code downstream at each level will get automatically executed when the conditions for an "early return" changes:
 
     ```js
     if (!condition1) {
