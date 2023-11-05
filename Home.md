@@ -14,7 +14,7 @@ With each instruction below, an update to a data dependency will trigger a "self
 
 ```js
 // "var1" and "var2" being the data dependencies in this case
-// and "var3" being new end state
+// and "var3" being the end state
 let var3 = var1 + var2;
 ```
 
@@ -25,20 +25,20 @@ console.log(var1, var2);
 
 ```js
 // "var1" and "var2" being the data dependencies in this case
-// and "var3" being new end state
+// and "var3" getting updated
 var3 = new Component(var1, var2);
 ```
 
 ```js
 // "var1" and "var2" being the data dependencies in this case
 var1.prop = 2;
-// plus "var2" at the same time being new end state
+// plus "var2" getting modified
 delete var2.prop;
 ```
 
 ```js
 // "var1" and "var2" being the data dependencies in this case
-// An "var3" being new end state
+// and "var3" getting updated
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
@@ -160,7 +160,7 @@ for (const key in var1) {
 
 ### ...with Nested Control Structures
 
-Here, nested control structures simply follow the same behaviour as every other instructions nested within a blcok: being their own independent unit of reactivity!
+Here, nested control structures simply follow the same behaviour as every other instruction nested within a blcok: being their own independent unit of reactivity!
 
 For example:
 
