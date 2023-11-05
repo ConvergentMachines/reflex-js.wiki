@@ -479,11 +479,11 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
     if (!condition1) {
       return 'Condition 1 not met';
     }
-    ...code downstream:
+    ...more code downstream
     if (!condition2) {
       return 'Condition 2 not met';
     }
-    ...code downstream:
+    ...more code downstream
     if (condition3) {
       if (!condition3_1) {
         return 'Condition 3 met, but not 3.1';
@@ -501,6 +501,25 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
     and the program's overall output - `state.value` - will always continue to reflect the corresponding return value at any given point!
 
 ### ...with the *Continue* Statement
+
+The `continue` statement is how we get execution to terminate within the active "round" of a loop and move *control* to its next round, or where a *label* is used, to the next round of a labeled parent loop:
+
+```js
+parent: for (const val of iteratee) {
+  child: for (const key in val) {
+    if (key === 'foo') {
+      continue parent;
+    }
+    ...code downstream
+    if (key === 'bar') {
+      continue; // or: continue child
+    }
+    ...code downstream
+  }
+}
+```
+
+Now, in many ways, this is like "early returns", but for loops! So, can we have equivalent behaviour here between "continue" constructs and "early returns"? Yes!
 
 ### ...with the *Break* Statement
 
