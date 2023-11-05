@@ -375,7 +375,7 @@ Yet, the story of "state-sensitive" control flow wouldn't be complete without th
 
 ### ...with the *Return* Statement
 
-The `return` statement is how we get execution to terminate within a running function and get *control* passed, optionally along with *data*, back to its caller. But while this spells the end of the story for regular functions, this is only a case in time for Stateful functions; *state* may, for some valid reasons, still change within a function post-return, and in that case...
+The `return` statement is an instruction to terminate execution within a running function and get *control* passed, optionally along with *data*, back to its caller. But while this spells the end of the story for regular functions, this is only another "instruction" for Stateful functions, on which we could also have reactivity! *State* may, for some valid reasons, still change within a function post-return, and in that case...
 
 1. State changes may invalidate the initial *return value*:
 
@@ -502,7 +502,7 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
 
 ### ...with the *Continue* Statement
 
-The `continue` statement is how we get execution to terminate within the active "round" of a loop and move *control* to its next round, or where a *label* is used, to the next round of a labeled parent loop:
+The `continue` statement is an instruction to bail out of the active "round" of a loop and move *control* to its next round, or where a *label* is used, to the next round of a labeled parent loop:
 
 ```js
 parent: for (const val of iteratee) {
@@ -519,7 +519,7 @@ parent: for (const val of iteratee) {
 }
 ```
 
-Now, in many ways, this is like "early returns", but for loops! So, can we have equivalent behaviour here between "continue" constructs and "early returns"? Yes!
+This is, in many ways, like "early returns", but for loops! So, can we have equivalent behaviour here between "continue" constructs and "early returns"? Yes!
 
 ### ...with the *Break* Statement
 
