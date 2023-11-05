@@ -10,7 +10,7 @@ Here, the individual instructions stay sensitive to their data dependencies with
 
 For example:
 
-With each instruction below, an update to a data dependency will trigger a "self re-evaluation", and for the instructions that modify state, said state is modified:
+With each instruction below, an update to a data dependency will trigger a "self re-evaluation", and for the instructions that modify state, said state ends up with a new value:
 
 ```js
 // "var1" and "var2" being the data dependencies in this case
