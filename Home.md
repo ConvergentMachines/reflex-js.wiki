@@ -4,6 +4,8 @@
 
 ## Reactivity
 
+Imperative programs are a set of instructions that "act" on data - with some modifying given data (e.g. "set" and "delete" operations), and some relying on given data (e.g. "if" constructs)!
+
 References to some existing value (or data, or "state") held in a variable or object property are what links the different parts of a programs together! Changes happening on those references are the singular basis for reactivity across a Stateful program! Generally, with every reference made to something, reactivity is implicit!
 
 Here, unlike in a regular program where references are looked up one-off, references stay *sensitive* to changes on the values they point to and trigger a *reflow* of any new value within their immediate logic!
@@ -502,7 +504,7 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
 
 ### ...with the *Continue* Statement
 
-The `continue` statement is an instruction to bail out of the active "round" of a loop and move *control* to its next round, or where a *label* is used, to the next round of a labeled parent loop:
+The `continue` statement is an instruction to bail out of the active "round" of a loop and move *control* to its next round, or where a *label* is used, to the next round of the specified parent loop:
 
 ```js
 parent: for (const val of iteratee) {
