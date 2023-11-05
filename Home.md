@@ -6,7 +6,7 @@
 
 Imperative programs are a set of instructions that "act" on data - with some modifying given data (e.g. "set" and "delete" operations), and some simply acting on given data (e.g. "if" constructs and other control structures)! Those datapoints are the singular basis for reactivity in Stateful programs! 
 
-Here, the individual instructions stay sensitive to their data dependencies with a view to "acting" again on any given change! Reactivity just becomes implicit with every data dependency!
+Here, the individual instructions stay sensitive to their data dependencies with a view to "re-acting" to any given change! Reactivity just becomes implicit with every data dependency!
 
 For example:
 
@@ -32,6 +32,7 @@ var3 = new Component(var1, var2);
 ```js
 // "var1" and "var2" being the data dependencies in this case
 var1.prop = 2;
+// plus "var2" at the same time being new end state
 delete var2.prop;
 ```
 
@@ -43,11 +44,11 @@ var3 = { prop1: var1, [var2]: 0 };
 
 ### ...with Control Structures
 
-For control structures - conditionals and loops, we get equivalent behaviour with data dependencies at the *top-level* area of the construct, while leaving those in the *body* area to function at the level of their respective instruction. Here, changes at these *top-level* areas will trigger a block-level update.
+For control structures - conditionals and loops, we get equivalent behaviour with data dependencies at the *top-level* area of the construct, while leaving those "nested" within the *body* area to function at the level of their respective instruction. Here, changes to these *top-level* dependencies will trigger a block-level update.
 
 For example:
 
-With each data instruction below, an update to a data dependency will cause the respective construct to automatically re-evaluate, thus getting the relevant branch of the construct re-run:
+With each instruction below, an update to a data dependency will cause the respective construct to automatically re-evaluate, thus getting the relevant branch of the construct re-run:
 
 ```js
 // "testExpr" being the data dependency in this case
@@ -159,11 +160,11 @@ for (const key in var1) {
 
 ### ...with Nested Control Structures
 
-Here, given the fact that reactivity in the *body* area of a block-level construct happens at the level of the individual statement or construct, the common scenario of a nested "if" construct gives us a case of different, independent units of reactivity!
+Here, nested control structures simply follow the same behaviour as every other instructions nested within a blcok: being their own independent unit of reactivity!
 
 For example:
 
-Being itself a statement within a block, the child construct below will function independently - although, for as long as that containing branch in the overall hierarchy remains active:
+Being itself a statement nested within a block, the child construct below will function independently - but this time, for as long as that containing branch in the overall hierarchy remains active:
 
 ```js
 // Parent construct
@@ -197,13 +198,13 @@ if (testExpr1) {
 
 ## Granularity
 
-Generally, while it may seem that Stateful programs reflect changes at the level of the individual expressions or statements, updates actually happen at the granularity of data flow. So, sometimes, where an update affects only a part of an expression or statement, just that relevant part is what reflects the change.
+Gemrrally, reactivity will happen at the level of the individual instruction! But at other times, reactivity with certain expression or language construct will need to happen at a more granular level.
 
 ### ...with Destructuring Assignments
 
 Whereas destructuring assignments may appear as one expression, the runtime correctly understands them as syntax sugars for multiple assignments and treats them as such.
 
-Thus, in the declaration below, a change to `object.prop2`, for example, is reflected only by the `prop2` declaration, instead of having the entire statement re-evaluated:
+Thus, in the declaration below, a change to the data dependency `object.prop2`, for example, will be reflected only by the `prop2` subset of the declaration, instead of having the entire statement re-evaluated:
 
 ```js
 let { prop1, prop2, prop3: prop3Alias } = object;
@@ -221,7 +222,7 @@ let prop3Alias = object.prop3;
 
 Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugars for multiple properties of an object and treats them as such.
 
-Thus, in the declaration below, a change to `object.prop2`, for example, is still possibly reflected by the `prop2` declaration:
+Thus, in the declaration below, a change to `object.prop2`, for example, will still be reflected by the `prop2` declaration:
 
 ```js
 let { prop1, ...rest } = object;
@@ -231,7 +232,7 @@ let prop3Alias = rest.prop3;
 
 That's because, *rest* elements are implemented, not as a one-time copy of the implied portion of `object`, but as a live mirror of that portion of `object`, such that an update to that part of object is still automatically mirrored by the *rest* element.
 
-So, should `object` eventually get new properties, `rest` would also have the same, and we could as well have reactivity in tact with something like:
+So, should `object` eventually get new properties, `rest` would also have same, and we would as well have reactivity in tact with something like:
 
 ```js
 let prop4 = rest.prop4;
@@ -247,9 +248,9 @@ let prop3Alias = object.prop3;
 
 ### ...with Iterators
 
-Whereas `for ... of` and `for ... in` loops will generally rerun on *whole* updates to their *iteratee*, they are also sensitive to *in-place* mutations (additions and removals) on *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of things like that!
+Whereas `for ... of` and `for ... in` loops will generally rerun on *whole* updates to their *iteratee*, they are also sensitive to *in-place* mutations (additions and removals) on *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
 
-Below, subsequent additions to `items` are reflected without restarting the loop:
+Below, subsequent additions to `items` are reflected (as a new "round") without restarting the loop:
 
 ```js
 let items = ['one', 'two', 'three'];
@@ -269,7 +270,7 @@ Here, the corresponding "round" in the loop is "deactivate", freeing up any rela
 
 <details><summary>Examples</summary>
 
-Here are rudimentary live lists examples wherein any additions or deletions are automatically reflected in the UI.
+Here are rudimentary live lists examples wherein every additions and deletions are automatically reflected in the UI.
 
 For `for ... of` loops, we detect deletions by testing `item === undefined`!
 
