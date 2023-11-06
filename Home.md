@@ -476,7 +476,7 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
 
     Thus, to whatever extent that the situation calls for "early returns", e.g. [in flattening "if/else" constructs](https://gomakethings.com/the-early-return-pattern-in-javascript/), game on! you get the same behaviour as when you use multiple nested "if/else" constructs!
   
-    Here, at each level, *control* will return to where it left off and proceed as normal with the code downstream, when the conditions for an "early return" changes:
+    Here, when the conditions for an "early return" changes, *control* will return to where it left off and proceed as normal with the code downstream of said location:
 
     ```js
     if (!condition1) {
@@ -524,9 +524,9 @@ parent: for (const val of iteratee) {
 
 This is, in many ways, like "early returns", but scoped to the individual rounds of a loop! So, can we have equivalent behaviour here between "continue" statements and "early returns"? Yes!
 
-Here, when the initial conditions for a given *continue* statement changes, *control* will return to where it left off and proceed as normal with the code downstream of said round!
+Here, when the initial conditions for a given *continue* statement changes, *control* will return to where it left off and proceed as normal with the code downstream of said location!
 
-If the *continue* statement had initially moved control out of child loop entirely to parent loop, and thus, abandoned all subsequent rounds of child loop, said resumption will proceed until actual completion of said child loop, thus spanning everything that was initially abandoned!
+If the *continue* statement had initially moved control out of child loop entirely to parent loop, thus, abandoning all subsequent rounds of child loop, said resumption will proceed until actual completion of said child loop, thus spanning everything that was initially abandoned!
 
 ### ...with the *Break* Statement
 
@@ -549,7 +549,7 @@ parent: for (const val of iteratee) {
 
 This is, in many ways, like "early returns", but scoped to loops! So, again, can we have equivalent behaviour here between "break" statements and "early returns"? Yes!
 
-Here, when the initial conditions for *breaking* a loop changes, *control* will return to where it left off and proceed as normal with the code downstream of said round, and, afterwards, to the remaining rounds of the loop!
+Here, when the initial conditions for *breaking* a loop changes, *control* will return to where it left off and proceed as normal with the code downstream of said breakpoint, and, afterwards, to the remaining rounds of the loop!
 
 ## Update Model
 
