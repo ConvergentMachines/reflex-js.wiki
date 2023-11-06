@@ -510,11 +510,11 @@ The `continue` statement is an instruction to bail out of the active "round" of 
 ```js
 parent: for (const val of iteratee) {
   child: for (const key in val) {
-    if (key === 'foo') {
+    if (condition1) {
       continue parent;
     }
-    ...code downstream
-    if (key === 'bar') {
+    ...more code downstream
+    if (condition2) {
       continue; // or: continue child
     }
     ...more code downstream
