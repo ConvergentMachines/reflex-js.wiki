@@ -265,7 +265,7 @@ let prop3Alias = object.prop3;
 
 Whereas `for ... of` and `for ... in` loops may appear as though having their *iteratee* as value-level dependency, they are also sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
 
-Below, subsequent additions to `items` are reflected (as a new "round") without restarting the loop:
+Below, subsequent additions to `items` are reflected (as new "rounds") without restarting the loop:
 
 ```js
 let items = ['one', 'two', 'three'];
