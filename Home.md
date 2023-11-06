@@ -203,7 +203,7 @@ Generally, reactivity is based on changes happening on data dependencies, with e
 let document = { head: {}, body: {} };
 ```
 
-the reference to `document` below would be seen as one unit of change, and so, we stay sensitive to the `document` variable itself, not its properties:
+the reference to `document` below would be seen in terms of *value*, not *structure*, and so, we stay sensitive to the `document` variable itself, not its properties:
 
 ```js
 console.log(document);
