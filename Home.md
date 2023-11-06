@@ -219,7 +219,7 @@ But, sometimes, an expression or language construct will need to interact with a
 
 ### ...with Destructuring Assignments
 
-Whereas destructuring assignments may appear as though having their right-hand side as value-level data, the runtime correctly understands these expressions as syntax sugars for multiple path mappings to local variables, and thus interacts with given object at the granularity of said paths.
+Whereas destructuring assignments may appear as though having their right-hand side as value-level dependency, the runtime correctly understands these expressions as syntax sugars for multiple path mappings to local variables, and thus interacts with given value at the granularity of said paths.
 
 Thus, in the declaration below, a change to the path `object.prop2`, for example, will be reflected only by the `prop2` subset of the declarations, and no re-evaluations happen at the statement level:
 
@@ -263,7 +263,7 @@ let prop3Alias = object.prop3;
 
 ### ...with Iterators
 
-Whereas `for ... of` and `for ... in` loops may appear to have their *iteratee* as single-value dependency, they are also sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
+Whereas `for ... of` and `for ... in` loops may appear as though having their *iteratee* as value-level dependency, they are also sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
 
 Below, subsequent additions to `items` are reflected (as a new "round") without restarting the loop:
 
