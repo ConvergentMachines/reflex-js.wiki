@@ -215,11 +215,11 @@ while for the reference to `document.body` below, we know to stay sensitive to b
 console.log(document.body);
 ```
 
-But, sometimes, an expression or language construct will need to work with a given value at the *structural* level, and it thus becomes necessary to be *structure-sensitive*. 
+But, sometimes, an expression or language construct will need to interact with a given value at the *structural* level, and it thus becomes necessary to be *structure-sensitive*. 
 
 ### ...with Destructuring Assignments
 
-Whereas destructuring assignments may appear as having one-value dependency on the right-hand side, the runtime correctly understands these expressions as syntax sugars for multiple path mappings to local variables, and thus works at the granularity of said paths.
+Whereas destructuring assignments may appear as though having their right-hand side as value-level data, the runtime correctly understands these expressions as syntax sugars for multiple path mappings to local variables, and thus interacts with given object at the granularity of said paths.
 
 Thus, in the declaration below, a change to the path `object.prop2`, for example, will be reflected only by the `prop2` subset of the declarations, and no re-evaluations happen at the statement level:
 
