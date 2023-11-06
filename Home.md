@@ -159,11 +159,11 @@ for (const key in var1) {
 
 ### ...with Nested Control Structures
 
-Here, nested control structures simply follow the same behaviour as every other instruction nested within a blcok: being their own independent unit of reactivity!
+Here, nested control structures simply follow the same behaviour as every other instruction nested within a block: being their own independent unit of reactivity!
 
 For example:
 
-Being itself a statement nested within a block, the child construct below will function independently - but this time, for as long as that containing branch in the overall hierarchy remains active:
+Being itself a statement nested within a block, the child "if" construct below will function independently - but this time, for as long as that containing branch in the overall hierarchy remains active:
 
 ```js
 // Parent construct
@@ -195,9 +195,9 @@ if (testExpr1) {
 
 </details>
 
-## Granularity
+## Sensitivity
 
-Gemrrally, reactivity will happen at the level of the individual instruction! But at other times, reactivity with certain expression or language construct will need to happen at a more granular level.
+Generally, reactivity will happen at the level of the individual instructions! But at other times, reactivity with certain expression or language construct will need to happen at a more granular level.
 
 ### ...with Destructuring Assignments
 
