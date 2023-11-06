@@ -159,7 +159,7 @@ for (const key in var1) {
 
 ### ...with Nested Control Structures
 
-Here, nested control structures simply follow the same behaviour as every other instruction nested within a block: being their own independent unit of reactivity!
+Here, nested control structures simply follow the same behaviour as every other expression or statement nested within a block: being their own independent unit of reactivity!
 
 For example:
 
