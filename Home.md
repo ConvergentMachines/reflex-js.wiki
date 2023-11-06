@@ -378,7 +378,7 @@ Yet, the story of "state-sensitive" control flow wouldn't be complete without th
 
 ### ...with the *Return* Statement
 
-The `return` statement is an instruction to terminate execution within a running function and get *control* passed, optionally along with *data*, back to its caller. But while this spells the end of the story for regular functions, this is only another "instruction" for Stateful functions - on which we could also have reactivity! It's logical: *state* may, for some valid reasons, still change within a function post-return; and in that case...
+The `return` statement is an instruction to terminate execution within a running function and get *control* passed, optionally along with *data*, back to its caller. But while this spells the end of the story for regular functions, this is only another "instruction" for Stateful functions - on which we could also have reactivity! It's logical: *state* may still, for some valid reasons, change within a function post-return; and in that case...
 
 1. State changes may invalidate the initial *return value*:
 
