@@ -4,9 +4,9 @@
 
 ## Reactivity
 
-Imperative programs are a set of instructions that "act" on data - with some modifying given data (e.g. "set" and "delete" operations), and some simply acting on given data (e.g. "if" constructs and other control structures), etc.! Those datapoints are the singular basis for reactivity in Stateful programs! 
+Imperative programs are a set of instructions that "act" on data - with some modifying given data (e.g. "set" and "delete" operations), and some simply relying on given data (e.g. "if" constructs and other control structures), etc.! Those datapoints are the singular basis for reactivity in Stateful programs! 
 
-Here, the individual instructions stay sensitive to their data dependencies with a view to "re-acting" to any given change! Reactivity just becomes implicit with every data dependency!
+Here, the individual instructions stay "sensitive" to their data dependencies with a view to "re-acting" to any given change! Reactivity is simply implicit with every data dependency!
 
 For example:
 
@@ -32,7 +32,6 @@ var3 = new Component(var1, var2);
 ```js
 // "var1" and "var2" being the data dependencies in this case
 var1.prop = 2;
-// plus "var2" getting modified
 delete var2.prop;
 ```
 
