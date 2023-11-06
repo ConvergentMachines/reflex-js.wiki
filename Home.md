@@ -47,7 +47,7 @@ For control structures - conditionals and loops, we get equivalent behaviour wit
 
 For example:
 
-With each instruction below, an update to a data dependency will cause the respective construct to automatically re-evaluate, thus getting the relevant branch of the construct re-run:
+With each construct below, an update to a data dependency will cause the respective construct to automatically re-evaluate, thus getting the relevant branch of the construct re-run:
 
 ```js
 // "testExpr" being the data dependency in this case
