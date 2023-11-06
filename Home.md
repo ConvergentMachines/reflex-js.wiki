@@ -476,7 +476,7 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
 
     Thus, to whatever extent that the situation calls for "early returns", e.g. [in flattening "if/else" constructs](https://gomakethings.com/the-early-return-pattern-in-javascript/), game on! you get the same behaviour as when you use multiple nested "if/else" constructs!
   
-    Here, the code downstream at each level will get automatically executed when the conditions for an "early return" changes:
+    Here, at each level, *control* will return to where it left off and proceed as normal with the code downstream, when the conditions for an "early return" changes:
 
     ```js
     if (!condition1) {
@@ -501,30 +501,55 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
     doSomething();
     ```
 
-    and the program's overall output - `state.value` - will always continue to reflect the corresponding return value at any given point!
+    and the program's overall output - `state.value` - will continue to reflect the corresponding return value at any given point!
 
 ### ...with the *Continue* Statement
 
-The `continue` statement is an instruction to bail out of the active "round" of a loop and move *control* to its next round, or where a *label* is used, to the next round of the specified parent loop:
+The `continue` statement is an instruction to bail out of the active "round" of a loop and advance to its next round, or where a *label* is used, to the next round of the parent loop identified by the label:
 
 ```js
 parent: for (const val of iteratee) {
   child: for (const key in val) {
     if (condition1) {
-      continue parent;
+      continue; // or: continue child
     }
     ...more code downstream
     if (condition2) {
-      continue; // or: continue child
+      continue parent;
     }
     ...more code downstream
   }
 }
 ```
 
-This is, in many ways, like "early returns", but for loops! So, can we have equivalent behaviour here between "continue" constructs and "early returns"? Yes!
+This is, in many ways, like "early returns", but scoped to the individual rounds of a loop! So, can we have equivalent behaviour here between "continue" statements and "early returns"? Yes!
+
+Here, when the initial conditions for a given *continue* statement changes, *control* will return to where it left off and proceed as normal with the code downstream of said round!
+
+If the *continue* statement had initially moved control out of child loop entirely to parent loop, and thus, abandoned all subsequent rounds of child loop, said resumption will proceed until actual completion of said child loop, thus spanning everything that was initially abandoned!
 
 ### ...with the *Break* Statement
+
+The `break` statement is an instruction to terminate the immediate running loop, or where a *label* is used, the parent loop identified by the label:
+
+```js
+parent: for (const val of iteratee) {
+  child: for (const key in val) {
+    if (condition1) {
+      break; // or: break child
+    }
+    ...more code downstream
+    if (condition2) {
+      break parent;
+    }
+    ...more code downstream
+  }
+}
+```
+
+This is, in many ways, like "early returns", but scoped to loops! So, again, can we have equivalent behaviour here between "break" statements and "early returns"? Yes!
+
+Here, when the initial conditions for *breaking* a loop changes, *control* will return to where it left off and proceed as normal with the code downstream of said round, and, afterwards, to the remaining rounds of the loop!
 
 ## Update Model
 
