@@ -195,6 +195,10 @@ if (testExpr1) {
 
 </details>
 
+## Update Model
+
+*TODO*
+
 ## Sensitivity
 
 Generally, reactivity is based on changes happening on data dependencies, with each given dependency seen as *one* unit of change, regardless of data type or structure! For example, given the following data structure:
@@ -566,10 +570,6 @@ parent: for (const val of iteratee) {
 This is, in many ways, like "early returns", but scoped to loops! So, again, can we have equivalent behaviour here between "break" statements and "early returns"? Yes!
 
 Here, when the initial conditions for *breaking* a loop changes, *control* will return to where it left off and proceed as normal with the code downstream of said breakpoint, and, afterwards, to the remaining rounds of the loop!
-
-## Update Model
-
-*TODO*
 
 ## Experimental Features
 
