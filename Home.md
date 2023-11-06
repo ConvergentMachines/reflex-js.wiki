@@ -197,19 +197,37 @@ if (testExpr1) {
 
 ## Sensitivity
 
-Generally, reactivity will happen at the level of the individual instructions! But at other times, reactivity with certain expression or language construct will need to happen at a more granular level.
+Generally, reactivity is based on changes happening on data dependencies, with each given dependency seen as *one* unit of change, regardless of data type or structure! For example, given the following data structure:
+
+```js
+let document = { head: {}, body: {} };
+```
+
+the reference to `document` below would be seen as one unit of change, and so, we stay sensitive to the `document` variable itself, not its properties:
+
+```js
+console.log(document);
+```
+
+while for the reference to `document.body` below, we know to stay sensitive to both the `document` variable itself and the referenced `body` property, but not properties of `body`:
+
+```js
+console.log(document.body);
+```
+
+But, sometimes, an expression or language construct will need to work with a given value at the *structural* level, and it thus becomes necessary to be *structure-sensitive*. 
 
 ### ...with Destructuring Assignments
 
-Whereas destructuring assignments may appear as one expression, the runtime correctly understands them as syntax sugars for multiple assignments and treats them as such.
+Whereas destructuring assignments may appear as having one-value dependency on the right-hand side, the runtime correctly understands these expressions as syntax sugars for multiple path mappings to local variables, and thus works at the granularity of said paths.
 
-Thus, in the declaration below, a change to the data dependency `object.prop2`, for example, will be reflected only by the `prop2` subset of the declaration, instead of having the entire statement re-evaluated:
+Thus, in the declaration below, a change to the path `object.prop2`, for example, will be reflected only by the `prop2` subset of the declarations, and no re-evaluations happen at the statement level:
 
 ```js
 let { prop1, prop2, prop3: prop3Alias } = object;
 ```
 
-Generally, destructuring assignments work at the same level of granularly as standalone assignments:
+Thus, generally, destructuring assignments are granularly equivalent to standalone assignments:
 
 ```js
 let prop1 = object.prop1;
@@ -217,11 +235,11 @@ let prop2 = object.prop2;
 let prop3Alias = object.prop3;
 ```
 
-### ...with Rest Operators
+### ...with Rest Assignments
 
-Whereas "rest" elements may appear as one variable, the runtime correctly understands them as syntax sugars for multiple properties of an object and treats them as such.
+Whereas "rest" assignments may appear as regular variable assignments, the runtime correctly understands them as syntax sugars for a *map* of given portion of an object and manages the relationship at the structural level.
 
-Thus, in the declaration below, a change to `object.prop2`, for example, will still be reflected by the `prop2` declaration:
+*Rest* elements are thus implemented, not as one-time copies of given portion of object, but as live maps of said portion of object, such that below, an update to `object.prop3` is still automatically reflected by the target variable `prop3Alias`:
 
 ```js
 let { prop1, ...rest } = object;
@@ -229,15 +247,13 @@ let prop2 = rest.prop2;
 let prop3Alias = rest.prop3;
 ```
 
-That's because, *rest* elements are implemented, not as a one-time copy of the implied portion of `object`, but as a live mirror of that portion of `object`, such that an update to that part of object is still automatically mirrored by the *rest* element.
-
-So, should `object` eventually get new properties, `rest` would also have same, and we would as well have reactivity in tact with something like:
+In fact, should `object` eventually get new properties, `rest` would also have same, and we would as well have reactivity in tact with something like:
 
 ```js
 let prop4 = rest.prop4;
 ```
 
-Generally, *rest* elements are as reactively transparent as when working directly with the original object:
+So, generally, *rest* elements are as reactively transparent as when working directly with the original object:
 
 ```js
 let prop1 = object.prop1;
@@ -247,7 +263,7 @@ let prop3Alias = object.prop3;
 
 ### ...with Iterators
 
-Whereas `for ... of` and `for ... in` loops will generally rerun on *whole* updates to their *iteratee*, they are also sensitive to *in-place* mutations (additions and removals) on *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
+Whereas `for ... of` and `for ... in` loops may appear to have their *iteratee* as single-value dependency, they are also sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
 
 Below, subsequent additions to `items` are reflected (as a new "round") without restarting the loop:
 
