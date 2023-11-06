@@ -253,7 +253,7 @@ In fact, should `object` eventually get new properties, `rest` would also have s
 let prop4 = rest.prop4;
 ```
 
-So, generally, *rest* elements are as reactively transparent as when working directly with the original object:
+So, generally, *rest* elements are as reactively transparent as when working directly with original objects:
 
 ```js
 let prop1 = object.prop1;
