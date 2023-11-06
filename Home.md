@@ -6,7 +6,7 @@
 
 Imperative programs are a set of instructions that "act" on data - with some declaring or modifying said data (e.g. "let", "set" and "delete" operations) and some simply relying on said data (e.g. "if" constructs and other control structures) Those datapoints are the singular basis for reactivity in Stateful programs! 
 
-Here, the individual instructions stay "sensitive" to their data dependencies with a view to "re-acting" to any given change! Reactivity is simply implicit with every data dependency!
+Here, the individual instructions stay "sensitive" to their data dependencies with a view to "re-acting" on any given change! Reactivity is simply implicit with every data dependency!
 
 For example:
 
