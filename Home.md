@@ -517,7 +517,7 @@ This inline precision is yet to be attained by the current polyfill!
 
 ### ...with Concurrency
 
-The Observer API allows us to make [batched updates](https://github.com/webqit/observer/wiki#timing-and-batching), and Stateful programs are able to handle these updates in one event loop (the event loop within Stateful programs)! The significance of this can be seen in the demo below:
+The Observer API allows us to make [batched updates](https://github.com/webqit/observer#concept-batch-mutations), and Stateful programs are able to handle these updates in one event loop (the event loop within Stateful programs)! The significance of this can be seen in the demo below:
 
 ```js
 let object = {
