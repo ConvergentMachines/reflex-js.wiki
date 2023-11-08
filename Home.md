@@ -195,10 +195,6 @@ if (testExpr1) {
 
 </details>
 
-## Update Model
-
-*TODO*
-
 ## Sensitivity
 
 Generally, reactivity is based on changes happening on data dependencies, with each given dependency seen as *one* unit of change, regardless of data type or structure! For example, given the following data structure:
@@ -369,6 +365,216 @@ delete $object.five;
 
 </details>
 
+## Update Model
+
+Unlike traditional reactive runtimes that follow an event-based update model, Stateful programs follow a *linear*, control-flow-based update model! In the former, updates are broadcast as events to arbitrary callback locations:
+
+```js
+import { createSignal, createEffect } from 'solid-js';
+
+// count
+const [ operand1, setOperand1 ] = createSignal(5);
+const [ operand2, setOperand2 ] = createSignal(5);
+const [ operand3, setOperand3 ] = createSignal(5);
+
+// Callback location 1
+createEffect(() => {
+  console.log(operand1(), operand2(), operand3());
+  // Initially: (5, 5, 5). And on the update below: (5, 10, 5)
+});
+
+// Update operand2
+setOperand2(10); // Re-invokes callback location 1
+
+// Callback location 2
+createEffect(() => {
+  console.log(operand1(), operand2(), operand3());
+  // Given the update above: (5, 10, 5)
+});
+
+```
+
+In the latter, updates are driven by the program's control flow to dependents! Here, updates begin taking effect only from the point of change:
+
+```js
+let operand1 = 5;
+let operand2 = 5;
+let operand3 = 5;
+
+console.log(operand1, operand2, operand3);
+// Initially: (5, 5, 5)
+
+// Update operand2
+operand2 = 10; // Point of change
+
+// Reflection
+console.log(operand1, operand2, operand3);
+// Given the update above: (5, 10, 5)
+```
+
+Thus, above, the update expression in the middle of the flow would only be seen by the dependent expressions downstream! And that upholds the behaviour of imperative programs! (No update storms here!)
+
+But should the update be made from *outside* the given flow, i.e. by an external event, then reactivity starts with the first dependent and proceeds to subsequent dependents down the flow:
+
+```js
+let operand1 = 5;
+let operand2 = 5;
+let operand3 = 5;
+
+// Reflection
+console.log(operand1, operand2, operand3);
+// Initially: (5, 5, 5). And on the external update below: (5, 10, 5)
+
+// External event
+setTimeout(() => {
+  // Update operand2
+  operand2 = 10;
+}, 500);
+
+// Reflection
+console.log(operand1, operand2, operand3);
+// Initially: (5, 5, 5). And on the external update above: (5, 10, 5)
+```
+
+In all, this is to say: the update model follows the same linear, deterministic execution path of imperative programs.
+
+But, there's also this insane level of precision that happens at each reflection point: control begins flowing from the *exact point of reference* within given expression! At each `console.log()` expression above, the needed re-evaluation begins from *just after* the middle argument:
+
+```js
+console.log(operand1, operand2, operand3);
+//                            └--->
+```
+
+Then it ends with the function call itself being made:
+
+```js
+//        ┌-<------------------------------┐
+console.log(operand1, operand2, operand3); |
+//          (5),      (10),   └-(5)--------┘
+```
+
+Here, only the `operand3` reference was ever looked up, because, being the target, `operand2` *statically received* the value `10`, and being pre the target, `operand1` was never visited, but had its value come from *memo*!
+
+The significance of this *inline* precision becomes clearer especially where there's a cost to the resolution of said arguments:
+
+<details><summary>Code</summary>
+
+```js
+let operand1 = () => {
+  rebuildTheWorld();
+  console.log('Reading operand1');
+  return 5;
+};
+
+let operand2 = {
+  _value: 5,
+  get value() {
+    rebuildTheWorld();
+    console.log('Reading operand2');
+    return this._value;
+  },
+  set value(val) {
+    console.log('Setting operand2');
+    this._value = val;
+  },
+};
+
+let operand3 = () => {
+  rebuildTheWorld();
+  console.log('Reading operand3');
+  return 5;
+};
+```
+
+```js
+console.log(operand1(), operand2.value, operand3());
+```
+
+Now, the update operation below should tell us which arguments are being re-evaluated:
+
+```js
+operand2.value = 10;
+```
+
+<details><summary>Console</summary>
+
+```
+Setting operand2
+Reading operand3
+```
+
+</details>
+
+</details>
+
+This is to say: no unnecessary recalculations/re-evaluations ever happen within a Stateful program!
+
+<details><summary>Polyfill limitation here</summary>
+
+This inline precision is yet to be attained by the current polyfill!
+
+</details>
+
+### ...with Concurrency
+
+The Observer API allows us to make [batched updates](https://github.com/webqit/observer/wiki#timing-and-batching), and Stateful programs are able to handle these updates in one event loop (the event loop within Stateful programs)! The significance of this can be seen in the demo below:
+
+```js
+let object = {
+    prop1: 1,
+    prop2: 2,
+};
+function** program() {
+  console.log(object.prop1);
+  console.log(object.prop2);
+  console.log(object.prop1, object.prop2);
+}
+program();
+```
+
+Here, we, of course, get the following console output on the initial run:
+
+```
+1
+2
+1, 2
+```
+
+Now, if we updated `prop1` and `prop2` in two separate events:
+
+```js
+Observer.set(object, 'prop1', 10);
+Observer.set(object, 'prop2', 20);
+```
+
+then we get the following console output:
+
+```
+10
+10, 2
+20
+10, 20
+```
+
+And that's where batching comes in:
+
+```js
+Observer.set(object, {
+  prop2: 20,
+  prop1: 10,
+});
+```
+
+in which case, we get:
+
+```
+10
+20
+10, 20
+```
+
+Here, concurrency doesn't only ensure one linear flow for multiple updates, it also helps us optimise update performance!
+
 ## Flow Control
 
 Stateful programs support everything JavaScript gives us for plotting program flow; i.e. the various control structures we have: conditionals and loops - with which, respectively, we get the flow of execution to either branch conditionally or loop continuously until a certain condition is met! And with reactivity in the picture, as seen above, we are able to do more: **get the program to _automatically_ take a different execution path as state changes invalidate the conditions for the initial execution path**!
@@ -496,7 +702,7 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
 
     Thus, to whatever extent that the situation calls for "early returns", e.g. [in flattening "if/else" constructs](https://gomakethings.com/the-early-return-pattern-in-javascript/), game on! you get the same behaviour as when you use multiple nested "if/else" constructs!
   
-    Here, when the conditions for an "early return" changes, *control* will return to where it left off and proceed as normal with the code downstream of said location:
+    Here, when the conditions for an "early return" changes, *control* will return to where it left off and proceed as normal with the code downstream:
 
     ```js
     if (!condition1) {
@@ -544,7 +750,7 @@ parent: for (const val of iteratee) {
 
 This is, in many ways, like "early returns", but scoped to the individual rounds of a loop! So, can we have equivalent behaviour here between "continue" statements and "early returns"? Yes!
 
-Here, when the initial conditions for a given *continue* statement changes, *control* will return to where it left off and proceed as normal with the code downstream of said location!
+Here, when the initial conditions for a given *continue* statement changes, *control* will return to where it left off and proceed as normal with the code downstream!
 
 If the *continue* statement had initially moved control out of child loop entirely to parent loop, thus, abandoning all subsequent rounds of child loop, said resumption will proceed until actual completion of said child loop, thus spanning everything that was initially abandoned!
 
@@ -569,8 +775,183 @@ parent: for (const val of iteratee) {
 
 This is, in many ways, like "early returns", but scoped to loops! So, again, can we have equivalent behaviour here between "break" statements and "early returns"? Yes!
 
-Here, when the initial conditions for *breaking* a loop changes, *control* will return to where it left off and proceed as normal with the code downstream of said breakpoint, and, afterwards, to the remaining rounds of the loop!
+Here, when the initial conditions for *breaking* a loop changes, *control* will return to where it left off and proceed as normal with the code downstream, and, afterwards, with the remaining rounds of the loop!
 
 ## Experimental Features
 
-*TODO*
+The following features let us do more with Stateful programs but are non-standard and may change in the future!
+
+### A Non-Standard `params` Option
+
+Whereas, standard [function constructors](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/Function) have no provision for some `params` option, Stateful JS APIs have a `params` option - passed as the "last" argument that is of type object:
+
+```js
+const params = {};
+```
+
+```js
+const sum = StatefulFunction(`a`, `b`, `
+  return a + b;
+`, params);
+```
+
+```js
+const program = new StatefulModule(`
+  doSomething();
+`, params);
+```
+
+This feature currently has many niche use cases around Stateful JS.
+
+### A Non-Standard `params.env` Option
+
+Using the `params` option, it is possible to pass a virtual environment (`env`) object into the program from which to resolve non-local references before asking the global scope:
+
+```js
+const params = {
+  env: { c: 5 },
+};
+```
+
+```js
+const sum = StatefulFunction(`a`, `b`, `
+  return a + b + c;
+`, params);
+```
+
+```js
+console.log(sum(5, 5)); // 15
+```
+
+If you passed an `env` object to a StatefulScript instance specifically, then that becomes the variable declaration scope:
+
+```js
+const params = {
+  env: { c: 5 },
+};
+```
+
+```js
+const program = new StatefulScript(`
+  var d = 5;
+  var c = 10 // Error; already declared in env
+`, params);
+await program.execute();
+```
+
+```js
+console.log(params.env); // { c: 5, d: c }
+```
+
+<details><summary>And, if you passed the same `env` object to more than one StatefulScript instance, then variable declarations across scripts would be cross-active</summary>
+
+```js
+const program1 = new StatefulScript(`
+  var e = 5;
+  var f = 10
+`, params);
+await program1.execute();
+```
+
+```js
+const program2 = new StatefulScript(`
+  console.log(e); // 5
+  var f = 20 // Error; already declared in env by a sibling script
+`, params);
+await program2.execute();
+```
+
+</details>
+
+### Hot Module System
+
+With Stateful Modules, we can already have ["live" module exports](https://github.com/webqit/stateful-js#module-exports):
+
+```js
+const program1 = new StatefulModule(`
+  export let localVar = 0;
+  setInterval(() => localVar++, 500);
+`);
+const state = await program1.execute();
+```
+
+```js
+Observer.observe(state.exports, 'localVar', mutation => {
+  console.log(mutation.value); // 1, 2, 3, 4, etc.
+});
+```
+
+Now, what if we could also have "live" module imports, such that reactivity is carried through the wire, as it were:
+
+```js
+const program2 = new StatefulModule(`
+  import { localVar } from '...';
+  console.log(localVar); // 1, 2, 3, 4, etc.
+`);
+await program2.execute();
+```
+
+This is currently possible as an experimental feature!
+
+Here, the exporting script would need to be named (via `params.exportNamespace`) for reference purposes:
+
+```js
+const params = {
+  exportNamespace: '#module-1',
+};
+```
+
+```js
+const program1 = new StatefulModule(`
+  export let localVar = 0;
+  setInterval(() => localVar++, 500);
+`, params);
+const state = await program1.execute();
+```
+
+And the importing script would reference that as import specifier:
+
+```js
+const program2 = new StatefulModule(`
+  import { localVar } from '#module-1';
+  console.log(localVar); // 1, 2, 3, 4, etc.
+`);
+await program2.execute();
+```
+
+Here, the import resolution system looks up `module-1` first from an in-memory "hot" module registry and returns that if found, then, or otherwise, falls back to the normal import resolution system.
+
+This feature is currently being explored at OOHTML for a document-scoped "hot" module system for Single Page Applications:
+
+```js
+<html>
+  <head>
+
+    <!-- include the OOHTML polyfill here -->
+
+  </head>
+  <body>
+
+    <!-- exporting module -->
+    <script type="module" stateful id="module-1">
+      export let localVar = 0;
+      setInterval(() => localVar++, 500);
+    </script>
+
+    <main> <!-- <<- this could be the individual pages of an SPA, which goes in and out of the DOM -->
+    
+      <!-- importing module -->
+      <script type="module" stateful>
+        import { localVar } from '#module-1'; // the ID of the module script above
+        console.log(localVar); // 1, 2, 3, 4, etc.
+      </script>
+
+    </main>
+
+  </body>
+</html>
+```
+
+The idea here is to have modules exported somewhere at a parent location in the tree for use at child locations! The parent-child model helps ensure that the implied exporting script is in the DOM as at when importing script initiates an import!
+
+Also, note that when a script leaves the DOM, its exports also become unavailable in the "hot" module registry.
