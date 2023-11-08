@@ -43,7 +43,7 @@ var3 = { prop1: var1, [var2]: 0 };
 
 ### ...with Control Structures
 
-For control structures - conditionals and loops, we get equivalent behaviour with data dependencies at the *top-level* area of the construct, while leaving those "nested" within the *body* area to function at the level of their respective expression or statement. Here, changes to these *top-level* dependencies will trigger a block-level update.
+For control structures - conditionals and loops, we get equivalent behaviour with data dependencies that appear at the *top-level* area of the construct, while leaving those "nested" within the *body* area to function at the level of their respective expression or statement. Here, changes to these *top-level* dependencies will trigger a block-level update.
 
 For example:
 
