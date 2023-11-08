@@ -203,7 +203,7 @@ Generally, reactivity is based on changes happening on data dependencies, with e
 let document = { head: {}, body: {} };
 ```
 
-the reference to `document` below would be seen in terms of *value*, not *structure*, and so, we stay sensitive to the `document` variable itself, not its properties:
+the reference to `document` below would be seen in terms of *value*, not of *structure*, and so, we stay sensitive to the `document` variable itself, not its properties:
 
 ```js
 console.log(document);
@@ -219,9 +219,9 @@ But, sometimes, an expression or language construct will need to interact with a
 
 ### ...with Destructuring Assignments
 
-Whereas destructuring assignments may appear as though having their right-hand side as value-level dependency, the runtime correctly understands these expressions as syntax sugars for multiple path mappings to local variables, and thus interacts with given value at the granularity of said paths.
+Whereas destructuring assignments may appear as though seeing their right-hand side in terms of *value*, the runtime correctly understands these expressions as syntax sugars for multiple path mappings to local variables, and thus works with given value at the granularity of said paths.
 
-Thus, in the declaration below, a change to the path `object.prop2`, for example, will be reflected only by the `prop2` subset of the declarations, and no re-evaluations happen at the statement level:
+Thus, in the declaration below, a change to the path `object.prop2`, for example, will be reflected only by the `prop2` subset of the declaration, and no re-evaluations happen at the statement level:
 
 ```js
 let { prop1, prop2, prop3: prop3Alias } = object;
@@ -239,7 +239,7 @@ let prop3Alias = object.prop3;
 
 Whereas "rest" assignments may appear as regular variable assignments, the runtime correctly understands them as syntax sugars for a *map* of given portion of an object and manages the relationship at the structural level.
 
-*Rest* elements are thus implemented, not as one-time copies of given portion of object, but as live maps of said portion of object, such that below, an update to `object.prop3` is still automatically reflected by the target variable `prop3Alias`:
+Here, *rest* elements are implemented, not as one-time copies of given portion of object, but as live maps of said portion of object, such that below, an update to `object.prop3` is still automatically reflected by the target variable `prop3Alias`:
 
 ```js
 let { prop1, ...rest } = object;
@@ -263,7 +263,7 @@ let prop3Alias = object.prop3;
 
 ### ...with Iterators
 
-Whereas `for ... of` and `for ... in` loops may appear as though having their *iteratee* as value-level dependency, they are also sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
+Whereas `for ... of` and `for ... in` loops may appear as though seeing their *iteratee* in terms of *value*, they are additionaly sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
 
 Below, subsequent additions to `items` are reflected (as new "rounds") without restarting the loop:
 
