@@ -441,9 +441,9 @@ console.log(operand1, operand2, operand3);
 
 In all, this is to say: **an update model that follows the same linear, deterministic flow of imperative programs**!
 
-But, there's a cursor-level precision that happens with said flow at each dependent expression or statement! Here, the actual re-evaluation of the given dependent expressin or statement begins from the *exact point of reference* within said expression or statement!
+But, there's also a cursor-level precision that happens with said flow at each dependent expression or statement! Here, the actual re-evaluation of the given dependent expressin or statement begins from the *exact point of reference* within said expression or statement!
 
-Fpr example, at each `console.log()` expression above, the actual re-evaluation begins from *just after* the middle argument:
+For example, at each `console.log()` expression above, the actual re-evaluation begins from *just after* the middle argument:
 
 ```js
 console.log(operand1, operand2, operand3);
@@ -460,7 +460,7 @@ console.log(operand1, operand2, operand3); |
 
 Now, only the `operand3` reference was ever looked up again, because, being the target, `operand2` *statically received* the value `10`, and being pre the target, `operand1` was never visited, but had its value come from *memo*!
 
-The significance of this *inline* precision becomes clearer especially where there's a cost to the resolution of said arguments:
+The significance of this level of precision becomes clearer especially where there's a cost to the resolution of said arguments:
 
 <details><summary>Code</summary>
 
@@ -512,7 +512,7 @@ Reading operand3
 
 </details>
 
-This is to say: **a cursor-level, control-flow-based precision that does no less and no more of what's needed to reflect an update**! (No unnecessary recalculations/re-evaluations ever happen within a Stateful program!)
+This is to say: **a cursor-level precision that does no less and no more of what's needed to reflect an update**! (Just no unnecessary recalculations/re-evaluations ever happen within a Stateful program!)
 
 <details><summary>Polyfill limitation here</summary>
 
