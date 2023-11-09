@@ -441,7 +441,9 @@ console.log(operand1, operand2, operand3);
 
 In all, this is to say: **an update model that follows the same linear, deterministic flow of imperative programs**!
 
-But, there's a cursor-level precision that happens with said flow at each reflection point: the actual re-evaluation of the given expressin or statement begins from the *exact point of reference* within said expression or statement! At each `console.log()` expression above, the actual re-evaluation begins from *just after* the middle argument:
+But, there's a cursor-level precision that happens with said flow at each dependent expression or statement! Here, the actual re-evaluation of the given dependent expressin or statement begins from the *exact point of reference* within said expression or statement!
+
+Fpr example, at each `console.log()` expression above, the actual re-evaluation begins from *just after* the middle argument:
 
 ```js
 console.log(operand1, operand2, operand3);
@@ -456,7 +458,7 @@ console.log(operand1, operand2, operand3); |
 //          (5),      (10),   └-(5)--------┘
 ```
 
-Here, only the `operand3` reference was ever looked up again, because, being the target, `operand2` *statically received* the value `10`, and being pre the target, `operand1` was never visited, but had its value come from *memo*!
+Now, only the `operand3` reference was ever looked up again, because, being the target, `operand2` *statically received* the value `10`, and being pre the target, `operand1` was never visited, but had its value come from *memo*!
 
 The significance of this *inline* precision becomes clearer especially where there's a cost to the resolution of said arguments:
 
