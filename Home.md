@@ -227,7 +227,7 @@ Thus, in the declaration below, a change to the path `object.prop2`, for example
 let { prop1, prop2, prop3: prop3Alias } = object;
 ```
 
-Thus, generally, destructuring assignments are as reactively granular as their equivalent standalone assignments:
+Thus, generally, destructuring assignments are as reactively granular as their standalone equivalents:
 
 ```js
 let prop1 = object.prop1;
@@ -237,7 +237,7 @@ let prop3Alias = object.prop3;
 
 ### ...with Rest Assignments
 
-Whereas "rest" assignments may appear as regular variable assignments, the runtime correctly understands them as syntax sugars for a *map* of an object (or portion of said object) and manages the relationship at the structural level.
+Whereas "rest" assignments may appear as regular variable assignments, the runtime correctly understands them as syntax sugars for a *map* of an object (or portion of said object) and manages the relationship at the property level.
 
 Here, *rest* elements are implemented, not in terms of a one-time copy of given portion of object, but in terms of a "live" map of said portion of object, such that below, an update to `object.prop3` is still automatically reflected by the indirect target variable `prop3Alias`:
 
@@ -253,7 +253,7 @@ In fact, as `object` eventually gets new properties, `rest` also has same, and w
 let prop4 = rest.prop4;
 ```
 
-So, generally, *rest* elements are as reactively transparent as their equivalent direct assignments:
+So, generally, *rest* elements are as reactively transparent as their direct equivalents:
 
 ```js
 let prop1 = object.prop1;
