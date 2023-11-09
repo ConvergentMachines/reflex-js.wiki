@@ -367,7 +367,9 @@ delete $object.five;
 
 ## Update Model
 
-Unlike traditional reactive systems that follow an event-based update model, Stateful programs follow a *linear, control-flow-based* update model! In the former, updates are broadcast as events to arbitrary callback locations:
+Unlike traditional reactive systems that follow an event-based update model, Stateful programs follow a *linear, control-flow-based* update model!
+
+In the former, updates are broadcast as events to arbitrary callback locations:
 
 ```js
 import { createSignal, createEffect } from 'solid-js';
