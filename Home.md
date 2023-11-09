@@ -514,7 +514,7 @@ Reading operand3
 
 </details>
 
-This is to say: **a cursor-level precision that does no less and no more of what's needed to reflect an update**! (Just no unnecessary recalculations/re-evaluations ever happen within a Stateful program!)
+This is to say: **a cursor-level precision that does no less and no more of what's needed to reflect an update**! (The truest definition of "fine-grained", given its zero unnecessary recalculations/re-evaluations!)
 
 <details><summary>Polyfill limitation here</summary>
 
