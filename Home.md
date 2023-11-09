@@ -215,7 +215,7 @@ while for the reference to `document.body` below, we know to stay sensitive to b
 console.log(document.body);
 ```
 
-But, sometimes, an expression or language construct will need to interact with a given value at the *structural* level, and it thus becomes necessary to be *structure-sensitive*. 
+But, what about certain language constructs that work with given value in terms of *structure*? It becomes necessary here to be *structure-sensitive*. 
 
 ### ...with Destructuring Assignments
 
@@ -263,7 +263,7 @@ let prop3Alias = object.prop3;
 
 ### ...with Iterators
 
-While `for ... of` and `for ... in` loops can already re-start on *iteratee-level* updates, they are additionaly sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
+While the `for ... of` and `for ... in` loops can already re-start on *iteratee-level* updates, they are additionaly sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
 
 Below, subsequent additions to `items` are reflected (as new "rounds") without restarting the loop:
 
