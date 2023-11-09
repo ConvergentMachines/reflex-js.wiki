@@ -263,7 +263,7 @@ let prop3Alias = object.prop3;
 
 ### ...with Iterators
 
-While the `for ... of` and `for ... in` loops can already re-start on *iteratee-level* updates, they are additionaly sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
+While the `for ... of` and `for ... in` loops can already auto-restart on iteratee-level updates, they are additionaly sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
 
 Below, subsequent additions to `items` are reflected (as new "rounds") without restarting the loop:
 
