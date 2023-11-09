@@ -281,7 +281,7 @@ items.push('five', 'six');
 
 <details><summary>And any deletions from `items` will also automatically be reflected</summary>
 
-Here, the corresponding "round" in the loop is "deactivate", freeing up any relationships that may have been made on that round. Meanwhile any expression in the deactivated round that may be referencing the now undefined variable item (in this case, the `console.log()` expression) would have been triggered with `undefined` before the round dies. This gives us an opportunity to remove associated DOM elements, for example.
+Here, the corresponding "round" in the loop is "deactivated", freeing up any relationships that may have been made on that round. Meanwhile any expression in the deactivated round that may be referencing the now undefined variable item (in this case, the `console.log()` expression) would have been triggered with `undefined` before the round dies. This gives us an opportunity to remove associated DOM elements, for example.
 
 <details><summary>Examples</summary>
 
@@ -322,7 +322,7 @@ Observer.proxy(items).pop();
 And for `for ... in` loops, we detect deletions by testing `key in object`!
 
 ```js
-let object = {one: 'one', two: 'two', three: 'three'};
+let object = { one: 'one', two: 'two', three: 'three' };
 for (let key in object) {
   let liElement = document.createElement('li');
   if (!(key in object)) {
@@ -380,7 +380,8 @@ const [ operand3, setOperand3 ] = createSignal(5);
 // Callback location 1
 createEffect(() => {
   console.log(operand1(), operand2(), operand3());
-  // Initially: (5, 5, 5). And on the update below: (5, 10, 5)
+  // (5, 5, 5) <---- on the initial run
+  // (5, 10, 5) <--- on the update below
 });
 
 // Update operand2
@@ -389,12 +390,12 @@ setOperand2(10); // Re-invokes callback location 1
 // Callback location 2
 createEffect(() => {
   console.log(operand1(), operand2(), operand3());
-  // Given the update above: (5, 10, 5)
+  // (5, 10, 5) <----- given the update above
 });
 
 ```
 
-In the latter, updates are driven by the program's control flow to dependents! Here, updates begin taking effect only from the point of change:
+In the latter, updates are driven by an artifical program flow involving just the dependents! Here, updates begin taking effect only from the point of change:
 
 ```js
 let operand1 = 5;
@@ -402,17 +403,17 @@ let operand2 = 5;
 let operand3 = 5;
 
 console.log(operand1, operand2, operand3);
-// Initially: (5, 5, 5)
+// (5, 5, 5) <----- on the initial flow
 
 // Update operand2
 operand2 = 10; // Point of change
 
 // Reflection
 console.log(operand1, operand2, operand3);
-// Given the update above: (5, 10, 5)
+// (5, 10, 5) <----- given the update above
 ```
 
-Thus, above, the update expression in the middle of the flow would only be seen by the dependent expressions downstream! And that upholds the behaviour of imperative programs! (No update storms here!)
+Thus, above, the update expression in the middle of the flow is only seen by the dependent expression downstream! And that upholds the behaviour of imperative programs! (Now, no update storms!)
 
 But should the update be made from *outside* the given flow, i.e. by an external event, then reactivity starts with the first dependent and proceeds to subsequent dependents down the flow:
 
@@ -423,7 +424,8 @@ let operand3 = 5;
 
 // Reflection
 console.log(operand1, operand2, operand3);
-// Initially: (5, 5, 5). And on the external update below: (5, 10, 5)
+// (5, 5, 5) <----- on the initial flow
+// (5, 10, 5) <---- on the external update below
 
 // External event
 setTimeout(() => {
@@ -433,12 +435,13 @@ setTimeout(() => {
 
 // Reflection
 console.log(operand1, operand2, operand3);
-// Initially: (5, 5, 5). And on the external update above: (5, 10, 5)
+// (5, 5, 5) <----- on the initial flow
+// (5, 10, 5) <---- on the external update above
 ```
 
 In all, this is to say: the update model follows the same linear, deterministic execution path of imperative programs.
 
-But, there's also this insane level of precision that happens at each reflection point: control begins flowing from the *exact point of reference* within given expression! At each `console.log()` expression above, the needed re-evaluation begins from *just after* the middle argument:
+But, there's a cursor-level precision that happens at each reflection point: the actual re-evaluation of the given expressin or statement begins from the *exact point of reference* within said expression or statement! At each `console.log()` expression above, the actual re-evaluation begins from *just after* the middle argument:
 
 ```js
 console.log(operand1, operand2, operand3);
@@ -453,7 +456,7 @@ console.log(operand1, operand2, operand3); |
 //          (5),      (10),   └-(5)--------┘
 ```
 
-Here, only the `operand3` reference was ever looked up, because, being the target, `operand2` *statically received* the value `10`, and being pre the target, `operand1` was never visited, but had its value come from *memo*!
+Here, only the `operand3` reference was ever looked up again, because, being the target, `operand2` *statically received* the value `10`, and being pre the target, `operand1` was never visited, but had its value come from *memo*!
 
 The significance of this *inline* precision becomes clearer especially where there's a cost to the resolution of said arguments:
 
@@ -507,11 +510,11 @@ Reading operand3
 
 </details>
 
-This is to say: no unnecessary recalculations/re-evaluations ever happen within a Stateful program!
+This is to say: a cursor-level, control-flow-based precision that does no less and no more of what's needed to reflect an update! No unnecessary recalculations/re-evaluations ever happen within a Stateful program!
 
 <details><summary>Polyfill limitation here</summary>
 
-This inline precision is yet to be attained by the current polyfill!
+This inline precision is yet to be attained by the current polyfill! But this is coming in the next major update!
 
 </details>
 
