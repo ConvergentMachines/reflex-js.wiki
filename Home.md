@@ -395,7 +395,7 @@ createEffect(() => {
 
 ```
 
-But in contrast, the update expression in the middle of the flow below simply relies on the ongoing flow and ends up being seen by just the dependent expression downstream! And that upholds the behaviour of imperative programs! (Now, no update storms!):
+But in contrast, the update expression in the middle of the flow below simply relies on the ongoing flow and ends up being seen by just the dependent expression downstream! And that upholds the behaviour of imperative programs:
 
 ```js
 let operand1 = 5;
