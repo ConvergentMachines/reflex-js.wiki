@@ -582,7 +582,7 @@ then, we get:
 
 Here, concurrency doesn't only ensure one linear flow for multiple updates, it also helps us optimise update performance!
 
-Good a thing, this concurrency support doesn't involve any microtask scheduling. Everything happens synchronously. 
+Good a thing, this concurrency support doesn't involve any microtask scheduling - wherein the paradign entirely changes from synchronous to asynchronous programming. Everything happens synchronously and let's you work asynchronously at will. 
 
 ## Flow Control
 
