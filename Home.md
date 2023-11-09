@@ -253,7 +253,7 @@ In fact, as `object` eventually gets new properties, `rest` also has same, and w
 let prop4 = rest.prop4;
 ```
 
-So, generally, *rest* elements are as reactively transparent as as their equivalent direct assignments:
+So, generally, *rest* elements are as reactively transparent as their equivalent direct assignments:
 
 ```js
 let prop1 = object.prop1;
