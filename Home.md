@@ -221,13 +221,13 @@ But, what about certain language constructs that work with given value in terms 
 
 Whereas destructuring assignments may appear as though seeing their right-hand side in terms of *value*, the runtime correctly understands them as syntax sugars for multiple path mappings to local variables, and thus works with given value at the granularity of said paths.
 
-Thus, in the declaration below, a change to the path `object.prop2`, for example, will be reflected only by the `prop2` subset of the declaration, and no re-evaluations happen at the statement level:
+Thus, in the declaration below, a change to the path `object.prop2`, for example, is reflected only by the `prop2` subset of the declaration, and no re-evaluation ever happens to the whole statement:
 
 ```js
 let { prop1, prop2, prop3: prop3Alias } = object;
 ```
 
-Thus, generally, destructuring assignments are granularly equivalent to standalone assignments:
+Thus, generally, destructuring assignments are as reactively granular as their equivalent standalone assignments:
 
 ```js
 let prop1 = object.prop1;
