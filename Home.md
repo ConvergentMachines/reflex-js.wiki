@@ -561,7 +561,7 @@ then we get the following console output:
 10, 20
 ```
 
-And that's where batching comes in:
+But, if we updated `prop1` and `prop2` in one batch:
 
 ```js
 Observer.set(object, {
@@ -570,7 +570,7 @@ Observer.set(object, {
 });
 ```
 
-in which case, we get:
+then, we get:
 
 ```
 10
@@ -579,6 +579,8 @@ in which case, we get:
 ```
 
 Here, concurrency doesn't only ensure one linear flow for multiple updates, it also helps us optimise update performance!
+
+Good a thing, this concurrency support doesn't involve any microtask scheduling. Everything happens synchronously. 
 
 ## Flow Control
 
