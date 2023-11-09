@@ -395,7 +395,7 @@ createEffect(() => {
 
 ```
 
-In the latter, updates are driven by an artifical program flow involving just the dependents! Here, updates begin taking effect only from the point of change:
+In the latter, updates trigger an artifical program flow involving just the dependents, effective from the point of change:
 
 ```js
 let operand1 = 5;
@@ -413,7 +413,7 @@ console.log(operand1, operand2, operand3);
 // (5, 10, 5) <----- given the update above
 ```
 
-Thus, above, the update expression in the middle of the flow is only seen by the dependent expression downstream! And that upholds the behaviour of imperative programs! (Now, no update storms!)
+Here, the update expression in the middle of the flow simply relies on the ongoing flow and ends up being seen by just the dependent expression downstream! And that upholds the behaviour of imperative programs! (Now, no update storms!)
 
 But should the update be made from *outside* the given flow, i.e. by an external event, then reactivity starts with the first dependent and proceeds to subsequent dependents down the flow:
 
