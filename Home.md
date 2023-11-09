@@ -395,7 +395,7 @@ createEffect(() => {
 
 ```
 
-But in contrast, the update expression in the middle of the flow below simply relies on the ongoing flow and ends up being seen by just the dependent expression downstream! And that upholds the behaviour of imperative programs:
+But in contrast, in the equivalent imperative program below, the update expression in the middle of the flow simply relies on the ongoing flow and ends up reflected at just the dependent expression downstream! And that upholds the behaviour of imperative programs:
 
 ```js
 let operand1 = 5;
@@ -415,7 +415,7 @@ console.log(operand1, operand2, operand3);
 
 But should the update be made from *outside* the given flow, i.e. by an external event, then we have "reactivity"!
 
-Here, updates trigger an artifical program flow involving just the dependents, effective from the point of change:
+Here, updates trigger an artifical program flow involving just the dependents, and effective from the point of change:
 
 ```js
 let operand1 = 5;
