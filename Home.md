@@ -367,7 +367,7 @@ delete $object.five;
 
 ## Update Model
 
-Unlike traditional reactive runtimes that follow an event-based update model, Stateful programs follow a *linear, control-flow-based* update model! In the former, updates are broadcast as events to arbitrary callback locations:
+Unlike traditional reactive systems that follow an event-based update model, Stateful programs follow a *linear, control-flow-based* update model! In the former, updates are broadcast as events to arbitrary callback locations:
 
 ```js
 import { createSignal, createEffect } from 'solid-js';
@@ -810,7 +810,7 @@ This feature currently has many niche use cases around Stateful JS.
 
 ### A Non-Standard `params.env` Option
 
-Using the `params` option, it is possible to pass a virtual environment (`env`) object into the program from which to resolve non-local references before asking the global scope:
+Using the `params` option, it is possible to pass a virtual environment (`env`) object into the program from which to resolve non-local variables, just before asking the global scope:
 
 ```js
 const params = {
@@ -828,7 +828,7 @@ const sum = StatefulFunction(`a`, `b`, `
 console.log(sum(5, 5)); // 15
 ```
 
-If you passed an `env` object to a StatefulScript instance specifically, then that becomes the variable declaration scope:
+If you passed an `env` object to a StatefulScript instance specifically, then that becomes the "variable declaration" scope:
 
 ```js
 const params = {
@@ -848,7 +848,7 @@ await program.execute();
 console.log(params.env); // { c: 5, d: c }
 ```
 
-<details><summary>And, if you passed the same `env` object to more than one StatefulScript instance, then variable declarations across scripts would be cross-active</summary>
+<details><summary>And, if you passed the same `env` object to more than one StatefulScript instance, then variables across scripts are cross-referencable</summary>
 
 ```js
 const program1 = new StatefulScript(`
@@ -896,7 +896,7 @@ const program2 = new StatefulModule(`
 await program2.execute();
 ```
 
-This is currently possible as an experimental feature!
+This is currently possible!
 
 Here, the exporting script would need to be named (via `params.exportNamespace`) for reference purposes:
 
@@ -924,7 +924,7 @@ const program2 = new StatefulModule(`
 await program2.execute();
 ```
 
-Here, the import resolution system looks up `module-1` first from an in-memory "hot" module registry and returns that if found, then, or otherwise, falls back to the normal import resolution system.
+Here, the import resolution system looks up `#module-1` first from an in-memory "hot" module registry and returns that if found, then, or otherwise, falls back to the normal import resolution system.
 
 This feature is currently being explored at OOHTML for a document-scoped "hot" module system for Single Page Applications:
 
