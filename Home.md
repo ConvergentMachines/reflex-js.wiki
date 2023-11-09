@@ -219,7 +219,7 @@ But, what about certain language constructs that work with given value in terms 
 
 ### ...with Destructuring Assignments
 
-Whereas destructuring assignments may appear as though seeing their right-hand side in terms of *value*, the runtime correctly understands these expressions as syntax sugars for multiple path mappings to local variables, and thus works with given value at the granularity of said paths.
+Whereas destructuring assignments may appear as though seeing their right-hand side in terms of *value*, the runtime correctly understands them as syntax sugars for multiple path mappings to local variables, and thus works with given value at the granularity of said paths.
 
 Thus, in the declaration below, a change to the path `object.prop2`, for example, will be reflected only by the `prop2` subset of the declaration, and no re-evaluations happen at the statement level:
 
@@ -237,9 +237,9 @@ let prop3Alias = object.prop3;
 
 ### ...with Rest Assignments
 
-Whereas "rest" assignments may appear as regular variable assignments, the runtime correctly understands them as syntax sugars for a *map* of given portion of an object and manages the relationship at the structural level.
+Whereas "rest" assignments may appear as regular variable assignments, the runtime correctly understands them as syntax sugars for a *map* of an object (or portion of said object) and manages the relationship at the structural level.
 
-Here, *rest* elements are implemented, not as one-time copies of given portion of object, but as live maps of said portion of object, such that below, an update to `object.prop3` is still automatically reflected by the target variable `prop3Alias`:
+Here, *rest* elements are implemented, not in terms of a one-time copy of given portion of object, but in terms of a "live" map of said portion of object, such that below, an update to `object.prop3` is still automatically reflected by the indirect target variable `prop3Alias`:
 
 ```js
 let { prop1, ...rest } = object;
@@ -247,13 +247,13 @@ let prop2 = rest.prop2;
 let prop3Alias = rest.prop3;
 ```
 
-In fact, should `object` eventually get new properties, `rest` would also have same, and we would as well have reactivity in tact with something like:
+In fact, as `object` eventually gets new properties, `rest` also have same, and we as well have reactivity in tact with something like:
 
 ```js
 let prop4 = rest.prop4;
 ```
 
-So, generally, *rest* elements are as reactively transparent as when working directly with original objects:
+So, generally, *rest* elements are as reactively transparent as when working directly with their original objects:
 
 ```js
 let prop1 = object.prop1;
@@ -281,7 +281,7 @@ items.push('five', 'six');
 
 <details><summary>And any deletions from `items` will also automatically be reflected</summary>
 
-Here, the corresponding "round" in the loop is "deactivated", freeing up any relationships that may have been made on that round. Meanwhile any expression in the deactivated round that may be referencing the now undefined variable item (in this case, the `console.log()` expression) would have been triggered with `undefined` before the round dies. This gives us an opportunity to remove associated DOM elements, for example.
+Here, the corresponding "round" in the loop is "deactivated", freeing up any relationships that may have been made on that round. Meanwhile any expression in the deactivated round that may have referenced the now undefined variable `item` (in this case, the `console.log()` expression) would have been triggered with `undefined` before the round dies. This gives us an opportunity to remove associated DOM elements, for example.
 
 <details><summary>Examples</summary>
 
