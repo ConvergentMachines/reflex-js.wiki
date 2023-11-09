@@ -397,7 +397,7 @@ createEffect(() => {
 
 ```
 
-But in contrast, in the equivalent imperative program below, the update expression in the middle of the flow simply relies on the ongoing flow and ends up reflected at just the dependent expression downstream! And that upholds the behaviour of imperative programs:
+But in contrast, in the equivalent Stateful program below, the update expression in the middle of the flow simply relies on the ongoing flow and ends up reflected at just the dependent expression downstream! And that upholds the behaviour of imperative programs:
 
 ```js
 let operand1 = 5;
