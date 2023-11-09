@@ -263,12 +263,12 @@ let prop3Alias = object.prop3;
 
 ### ...with Iterators
 
-Whereas `for ... of` and `for ... in` loops may appear as though seeing their *iteratee* in terms of *value*, they are additionaly sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
+While `for ... of` and `for ... in` loops can already re-start on *iteratee-level* updates, they are additionaly sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
 
 Below, subsequent additions to `items` are reflected (as new "rounds") without restarting the loop:
 
 ```js
-let items = ['one', 'two', 'three'];
+let items = [ 'one', 'two', 'three' ];
 for (let item of items) {
   console.log(item);
 }
@@ -367,7 +367,7 @@ delete $object.five;
 
 ## Update Model
 
-Unlike traditional reactive runtimes that follow an event-based update model, Stateful programs follow a *linear*, control-flow-based update model! In the former, updates are broadcast as events to arbitrary callback locations:
+Unlike traditional reactive runtimes that follow an event-based update model, Stateful programs follow a *linear, control-flow-based* update model! In the former, updates are broadcast as events to arbitrary callback locations:
 
 ```js
 import { createSignal, createEffect } from 'solid-js';
@@ -439,9 +439,9 @@ console.log(operand1, operand2, operand3);
 // (5, 10, 5) <---- on the external update above
 ```
 
-In all, this is to say: the update model follows the same linear, deterministic execution path of imperative programs.
+In all, this is to say: **an update model that follows the same linear, deterministic flow of imperative programs**!
 
-But, there's a cursor-level precision that happens at each reflection point: the actual re-evaluation of the given expressin or statement begins from the *exact point of reference* within said expression or statement! At each `console.log()` expression above, the actual re-evaluation begins from *just after* the middle argument:
+But, there's a cursor-level precision that happens with said flow at each reflection point: the actual re-evaluation of the given expressin or statement begins from the *exact point of reference* within said expression or statement! At each `console.log()` expression above, the actual re-evaluation begins from *just after* the middle argument:
 
 ```js
 console.log(operand1, operand2, operand3);
@@ -510,7 +510,7 @@ Reading operand3
 
 </details>
 
-This is to say: a cursor-level, control-flow-based precision that does no less and no more of what's needed to reflect an update! No unnecessary recalculations/re-evaluations ever happen within a Stateful program!
+This is to say: **a cursor-level, control-flow-based precision that does no less and no more of what's needed to reflect an update**! (No unnecessary recalculations/re-evaluations ever happen within a Stateful program!)
 
 <details><summary>Polyfill limitation here</summary>
 
