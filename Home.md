@@ -247,13 +247,13 @@ let prop2 = rest.prop2;
 let prop3Alias = rest.prop3;
 ```
 
-In fact, as `object` eventually gets new properties, `rest` also have same, and we as well have reactivity in tact with something like:
+In fact, as `object` eventually gets new properties, `rest` also has same, and we as well have reactivity in tact with something like:
 
 ```js
 let prop4 = rest.prop4;
 ```
 
-So, generally, *rest* elements are as reactively transparent as when working directly with their original objects:
+So, generally, *rest* elements are as reactively transparent as as their equivalent direct assignments:
 
 ```js
 let prop1 = object.prop1;
