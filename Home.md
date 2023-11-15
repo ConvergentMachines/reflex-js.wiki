@@ -1,10 +1,10 @@
-# Inside a Stateful Program (How It Works!)
+# Inside a Quantum Program (How It Works!)
 
-> This is documentation for Stateful JS v3.x. (Looking for [v2.x](https://github.com/webqit/reflex-functions/wiki/v2.x)?)
+> This is documentation for Quantum JS v3.x. (Looking for [v2.x](https://github.com/webqit/reflex-functions/wiki/v2.x)?)
 
 ## Reactivity
 
-Imperative programs are a set of instructions that "act" on data - with some declaring or modifying said data (e.g. "let", "set" and "delete" operations) and some simply relying on said data (e.g. "if" constructs and other control structures) Those datapoints are the singular basis for reactivity in Stateful programs! 
+Imperative programs are a set of instructions that "act" on data - with some declaring or modifying said data (e.g. "let", "set" and "delete" operations) and some simply relying on said data (e.g. "if" constructs and other control structures) Those datapoints are the singular basis for reactivity in Quantum programs! 
 
 Here, the individual instructions stay "sensitive" to their data dependencies with a view to "re-acting" on any given change! Reactivity is simply implicit with every data dependency!
 
@@ -367,7 +367,7 @@ delete $object.five;
 
 ## Update Model
 
-Unlike traditional reactive systems that follow an event-based update model, Stateful programs follow a *linear, control-flow-based* update model!
+Unlike traditional reactive systems that follow an event-based update model, Quantum programs follow a *linear, control-flow-based* update model!
 
 In the former, updates are broadcast as events to arbitrary callback locations:
 
@@ -397,7 +397,7 @@ createEffect(() => {
 
 ```
 
-But in contrast, in the equivalent Stateful program below, the update expression in the middle of the flow simply relies on the ongoing flow and ends up reflected at just the dependent expression downstream! And that upholds the behaviour of imperative programs:
+But in contrast, in the equivalent Quantum program below, the update expression in the middle of the flow simply relies on the ongoing flow and ends up reflected at just the dependent expression downstream! And that upholds the behaviour of imperative programs:
 
 ```js
 let operand1 = 5;
@@ -524,7 +524,7 @@ This inline precision is yet to be attained by the current polyfill! But this is
 
 ### ...with Concurrency
 
-The Observer API allows us to make [batched updates](https://github.com/webqit/observer#concept-batch-mutations), and Stateful programs are able to handle these updates in one event loop (the event loop within Stateful programs)! The significance of this can be seen in the demo below:
+The Observer API allows us to make [batched updates](https://github.com/webqit/observer#concept-batch-mutations), and Quantum programs are able to handle these updates in one event loop (the event loop within Quantum programs)! The significance of this can be seen in the demo below:
 
 ```js
 let object = {
@@ -586,7 +586,7 @@ Good a thing, this concurrency support doesn't involve any microtask scheduling 
 
 ## Flow Control
 
-Stateful programs support everything JavaScript gives us for plotting program flow; i.e. the various control structures we have: conditionals and loops - with which, respectively, we get the flow of execution to either branch conditionally or loop continuously until a certain condition is met! And with reactivity in the picture, as seen above, we are able to do more: **get the program to _automatically_ take a different execution path as state changes invalidate the conditions for the initial execution path**!
+Quantum programs support everything JavaScript gives us for plotting program flow; i.e. the various control structures we have: conditionals and loops - with which, respectively, we get the flow of execution to either branch conditionally or loop continuously until a certain condition is met! And with reactivity in the picture, as seen above, we are able to do more: **get the program to _automatically_ take a different execution path as state changes invalidate the conditions for the initial execution path**!
 
 For example, in the "if" construct below, we ordinarily would need to re-invoke `program()` in whole, in order to have a different execution path for when the condition (`condition.value`) is flipped:
 
@@ -607,13 +607,13 @@ program();
 setTimeout(() => condition.value = false);
 ```
 
-But that's potentially tons of manual work and overheads dramatically cut with a little dose of reactivity! And that's Stateful programs automatically managing their own flow for us!
+But that's potentially tons of manual work and overheads dramatically cut with a little dose of reactivity! And that's Quantum programs automatically managing their own flow for us!
 
 Yet, the story of "state-sensitive" control flow wouldn't be complete without the other flow control mechanisms coming in: *the `return`, `continue`, and `break` statements*!
 
 ### ...with the *Return* Statement
 
-The `return` statement is an instruction to terminate execution within a running function and get *control* passed, optionally along with *data*, back to its caller. But while this spells the end of the story for regular functions, this is only another "instruction" for Stateful functions - on which we could also have reactivity! It's logical: *state* may still, for some valid reasons, change within a function post-return; and in that case...
+The `return` statement is an instruction to terminate execution within a running function and get *control* passed, optionally along with *data*, back to its caller. But while this spells the end of the story for regular functions, this is only another "instruction" for Quantum functions - on which we could also have reactivity! It's logical: *state* may still, for some valid reasons, change within a function post-return; and in that case...
 
 1. State changes may invalidate the initial *return value*:
 
@@ -671,9 +671,9 @@ The `return` statement is an instruction to terminate execution within a running
     
     and as with control structures generally, we ordinarily would need to re-invoke `program()` in whole, in order to have a different execution path!
 
-Stateful programs would simply **_statically_ reflect those changes** in each case!
+Quantum programs would simply **_statically_ reflect those changes** in each case!
 
-1. For "return values", the `return` instruction in Stateful programs is sensitive to changes on its given value and gets any subsequent update reflected on the program's output:
+1. For "return values", the `return` instruction in Quantum programs is sensitive to changes on its given value and gets any subsequent update reflected on the program's output:
   
     ```js
     function** program() {
@@ -693,7 +693,7 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
     });
     ```
   
-    and we could go without the `Observer.observe()` part when working with `state.value` (being a "live" property) from within a Stateful program itself:
+    and we could go without the `Observer.observe()` part when working with `state.value` (being a "live" property) from within a Quantum program itself:
   
     <details><summary>Code</summary>
   
@@ -707,7 +707,7 @@ Stateful programs would simply **_statically_ reflect those changes** in each ca
   
     </details>
 
-2. For "early returns", the idea remains [the normal control flow behaviour](#flow-control) in Stateful programs: **_automatically_ taking a different execution path as state changes invalidate the conditions for the initial execution path**!
+2. For "early returns", the idea remains [the normal control flow behaviour](#flow-control) in Quantum programs: **_automatically_ taking a different execution path as state changes invalidate the conditions for the initial execution path**!
 
     Thus, to whatever extent that the situation calls for "early returns", e.g. [in flattening "if/else" constructs](https://gomakethings.com/the-early-return-pattern-in-javascript/), game on! you get the same behaviour as when you use multiple nested "if/else" constructs!
   
@@ -788,29 +788,29 @@ Here, when the initial conditions for *breaking* a loop changes, *control* will 
 
 ## Experimental Features
 
-The following features let us do more with Stateful programs but are non-standard and may change in the future!
+The following features let us do more with Quantum programs but are non-standard and may change in the future!
 
 ### A Non-Standard `params` Option
 
-Whereas, standard [function constructors](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/Function) have no provision for some `params` option, Stateful JS APIs have a `params` option - passed as the "last" argument that is of type object:
+Whereas, standard [function constructors](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/Function) have no provision for some `params` option, Quantum JS APIs have a `params` option - passed as the "last" argument that is of type object:
 
 ```js
 const params = {};
 ```
 
 ```js
-const sum = StatefulFunction(`a`, `b`, `
+const sum = QuantumFunction(`a`, `b`, `
   return a + b;
 `, params);
 ```
 
 ```js
-const program = new StatefulModule(`
+const program = new QuantumModule(`
   doSomething();
 `, params);
 ```
 
-This feature currently has many niche use cases around Stateful JS.
+This feature currently has many niche use cases around Quantum JS.
 
 ### A Non-Standard `params.env` Option
 
@@ -823,7 +823,7 @@ const params = {
 ```
 
 ```js
-const sum = StatefulFunction(`a`, `b`, `
+const sum = QuantumFunction(`a`, `b`, `
   return a + b + c;
 `, params);
 ```
@@ -832,7 +832,7 @@ const sum = StatefulFunction(`a`, `b`, `
 console.log(sum(5, 5)); // 15
 ```
 
-If you passed an `env` object to a StatefulScript instance specifically, then that becomes the "variable declaration" scope:
+If you passed an `env` object to a QuantumScript instance specifically, then that becomes the "variable declaration" scope:
 
 ```js
 const params = {
@@ -841,7 +841,7 @@ const params = {
 ```
 
 ```js
-const program = new StatefulScript(`
+const program = new QuantumScript(`
   var d = 5;
   var c = 10 // Error; already declared in env
 `, params);
@@ -852,10 +852,10 @@ await program.execute();
 console.log(params.env); // { c: 5, d: c }
 ```
 
-<details><summary>And, if you passed the same `env` object to more than one StatefulScript instance, then variables across scripts are cross-referencable</summary>
+<details><summary>And, if you passed the same `env` object to more than one QuantumScript instance, then variables across scripts are cross-referencable</summary>
 
 ```js
-const program1 = new StatefulScript(`
+const program1 = new QuantumScript(`
   var e = 5;
   var f = 10
 `, params);
@@ -863,7 +863,7 @@ await program1.execute();
 ```
 
 ```js
-const program2 = new StatefulScript(`
+const program2 = new QuantumScript(`
   console.log(e); // 5
   var f = 20 // Error; already declared in env by a sibling script
 `, params);
@@ -874,10 +874,10 @@ await program2.execute();
 
 ### Hot Module System
 
-With Stateful Modules, we can already have ["live" module exports](https://github.com/webqit/stateful-js#module-exports):
+With Quantum Modules, we can already have ["live" module exports](https://github.com/webqit/quantum-js#module-exports):
 
 ```js
-const program1 = new StatefulModule(`
+const program1 = new QuantumModule(`
   export let localVar = 0;
   setInterval(() => localVar++, 500);
 `);
@@ -893,7 +893,7 @@ Observer.observe(state.exports, 'localVar', mutation => {
 Now, what if we could also have "live" module imports, such that reactivity is carried through the wire, as it were:
 
 ```js
-const program2 = new StatefulModule(`
+const program2 = new QuantumModule(`
   import { localVar } from '...';
   console.log(localVar); // 1, 2, 3, 4, etc.
 `);
@@ -911,7 +911,7 @@ const params = {
 ```
 
 ```js
-const program1 = new StatefulModule(`
+const program1 = new QuantumModule(`
   export let localVar = 0;
   setInterval(() => localVar++, 500);
 `, params);
@@ -921,7 +921,7 @@ const state = await program1.execute();
 And the importing script would reference that as import specifier:
 
 ```js
-const program2 = new StatefulModule(`
+const program2 = new QuantumModule(`
   import { localVar } from '#module-1';
   console.log(localVar); // 1, 2, 3, 4, etc.
 `);
@@ -942,7 +942,7 @@ This feature is currently being explored at OOHTML for a document-scoped "hot" m
   <body>
 
     <!-- exporting module -->
-    <script type="module" stateful id="module-1">
+    <script type="module" quantum id="module-1">
       export let localVar = 0;
       setInterval(() => localVar++, 500);
     </script>
@@ -950,7 +950,7 @@ This feature is currently being explored at OOHTML for a document-scoped "hot" m
     <main> <!-- <<- this could be the individual pages of an SPA, which goes in and out of the DOM -->
     
       <!-- importing module -->
-      <script type="module" stateful>
+      <script type="module" quantum>
         import { localVar } from '#module-1'; // the ID of the module script above
         console.log(localVar); // 1, 2, 3, 4, etc.
       </script>
