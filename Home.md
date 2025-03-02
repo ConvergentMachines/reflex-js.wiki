@@ -84,7 +84,7 @@ switch(testExpr) {
 }
 ```
 
-Above, referenced state is implicitly tracked and an updated to said state will cause the given construct to re-evaluate and the relevant branch of the construct ends up being re-run:
+Above, referenced state is implicitly tracked and any update to said state causes the given construct to re-evaluate and the relevant branch of the construct ends up being re-run:
 
 <details><summary>More examples</summary>
 
@@ -111,7 +111,7 @@ switch(var1) {
 
 </details>
 
-In the case of loops, an update to a referenced state will cause the given loop to re-run:
+In the case of loops, any update to a referenced state causes the given loop to re-run:
 
 ```js
 // "testExpr" being the referenced state in this case
@@ -175,7 +175,7 @@ for (const key in var1) {
 
 ### ...with Nested Control Structures
 
-Generally, the body of any control structure is an independent field of reactivity; every expression in there will function independently:
+Generally, the body of any control structure is an independent field of reactivity; every expression in there functions independently:
 
 ```js
 // "testExpr" being the referenced state in this case
