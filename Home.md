@@ -25,15 +25,13 @@ console.log(amount);
 
 It is on this concept of state and instructions, and how they interact, that reactivity works in Quantum programs! 
 
-Here, the expressions (or, technically, instructions) that depend on certain state, e.g. the `console.log()` expression above, stay "sensitive" to changes in said state with a view to "reflecting" said changes!
+Here, the expressions (or, technically, instructions) that depend on certain state, e.g. the `console.log()` expression above, implicitly track said state and any update to said state causes it to reevaluate!
 
-For example:
-
-In each case below, referenced state is implicitly tracked by given expression and any update to said state causes it to reevaluate:
+This is what happens in each case below:
 
 ```js
 // "var1" and "var2" being the referenced states in this case
-// and "var3" being a new state declaration
+// and "var3" being a new state declaration after reevaluation
 let var3 = var1 + var2;
 ```
 
@@ -44,26 +42,26 @@ console.log(var1, var2);
 
 ```js
 // "var1" and "var2" being the referenced states in this case
-// and "var3" having a state update
+// and "var3" having state update after reevaluation
 var3 = new Component(var1, var2);
 ```
 
 ```js
 // "var1" and "var2" being the referenced states in this case
-// and "var1.prop" and "var2.prop" having a state update
+// and "var1.prop" and "var2.prop" having state update after reevaluation
 var1.prop = 2;
 delete var2.prop;
 ```
 
 ```js
 // "var1" and "var2" being the referenced states in this case
-// and "var3" having a state update
+// and "var3" having state update after reevaluation
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
 ### ...with Control Structures
 
-For control structures - conditionals and loops - we get equivalent behaviour with any referenced states that appear at the *top-level* area of the construct:
+For control structures - conditionals and loops - reactivity is based on references made at the *top-level* area of the construct:
 
 ```js
 // "testExpr" being the referenced state in this case
@@ -86,7 +84,7 @@ switch(testExpr) {
 }
 ```
 
-Above, an update to a referenced state will cause the given construct to automatically re-evaluate and the relevant branch of the construct ends up being re-run:
+Above, referenced state is implicitly tracked and an updated to said state will cause the given construct to re-evaluate and the relevant branch of the construct ends up being re-run:
 
 <details><summary>More examples</summary>
 
