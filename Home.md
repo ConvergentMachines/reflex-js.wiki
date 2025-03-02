@@ -29,7 +29,7 @@ Here, the instructions that depend on a certain state, e.g. the `console.log()` 
 
 For example:
 
-In each case below, an update to a referenced state will trigger a "reflection":
+In each case below, an update to referenced state will trigger a "reflection":
 
 ```js
 // "var1" and "var2" being the referenced states in this case
