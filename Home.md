@@ -4,7 +4,7 @@
 
 ## Reactivity
 
-Imperative programs are a set of instructions that "act" on program state - with some of those instructions declaring said state, some modifying it, and some referencing/consuming said state!
+Imperative programs are a set of instructions that "act" on program state - with some of those instructions declaring said state, some modifying, and some referencing/consuming said state!
 
 Examples:
 
@@ -25,7 +25,7 @@ console.log(amount);
 
 It is on this concept of state and instructions, and how they interact, that reactivity is based in Quantum programs! 
 
-Here, the expressions (or, technically, instructions) that depend on a certain state, e.g. the `console.log()` expression above, stay "sensitive" to changes in said state with a view to "reflecting" said changes!
+Here, the expressions (or, technically, instructions) that depend on certain state, e.g. the `console.log()` expression above, stay "sensitive" to changes in said state with a view to "reflecting" said changes!
 
 For example:
 
