@@ -4,7 +4,7 @@
 
 ## Reactivity
 
-Imperative programs are a set of instructions that "act" on program state - with some of those instructions declaring said state, some modifying it, and some consuming said state!
+Imperative programs are a set of instructions that "act" on program state - with some of those instructions declaring said state, some modifying it, and some referencing/consuming said state!
 
 Examples:
 
@@ -19,7 +19,7 @@ amount = 10;
 ```
 
 ```js
-// Instructions consuming state
+// Instructions referencing/consuming state
 console.log(amount);
 ```
 
