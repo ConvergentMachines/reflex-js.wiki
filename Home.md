@@ -4,53 +4,68 @@
 
 ## Reactivity
 
-Imperative programs are a set of instructions that "act" on data - with some declaring or modifying said data (e.g. "let", "set" and "delete" operations) and some simply relying on said data (e.g. "if" constructs and other control structures) Those datapoints are the singular basis for reactivity in Quantum programs! 
+Imperative programs are a set of instructions that "act" on program state - with some of those declaring said state, some modifying it, and some consuming said state!
 
-Here, the individual instructions stay "sensitive" to their data dependencies with a view to "re-acting" on any given change! Reactivity is simply implicit with every data dependency!
-
-For example:
-
-With each instruction below, an update to a data dependency will trigger a "self re-evaluation", and for the instructions that modify state, said state ends up modified:
+Examples:
 
 ```js
-// "var1" and "var2" being the data dependencies in this case
-// and "var3" being the end state
+// Instructions declaring state
+let amount = 0;
+```
+
+```js
+// Instructions modifying state
+amount = 10;
+```
+
+```js
+// Instructions consuming state
+console.log(amount);
+```
+
+It is on these intructions that reactivity is based in Quantum programs! 
+
+Here, the instructions that depend on a certain state, e.g. the `console.log()` expression above, stay "sensitive" to said dependency with a view to "reflecting" any percieved change!
+
+For some more examples:
+
+In each case below, an update to a referenced state will trigger a "reflection":
+
+```js
+// "var1" and "var2" being the referenced states in this case
+// and "var3" being the end state and a new state declaration
 let var3 = var1 + var2;
 ```
 
 ```js
-// "var1" and "var2" being the data dependencies in this case
+// "var1" and "var2" being the referenced states in this case
 console.log(var1, var2);
 ```
 
 ```js
-// "var1" and "var2" being the data dependencies in this case
+// "var1" and "var2" being the referenced states in this case
 // and "var3" getting updated
 var3 = new Component(var1, var2);
 ```
 
 ```js
-// "var1" and "var2" being the data dependencies in this case
+// "var1" and "var2" being the referenced states in this case
 var1.prop = 2;
 delete var2.prop;
 ```
 
 ```js
-// "var1" and "var2" being the data dependencies in this case
+// "var1" and "var2" being the referenced states in this case
 // and "var3" getting updated
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
 ### ...with Control Structures
 
-For control structures - conditionals and loops, we get equivalent behaviour with data dependencies that appear at the *top-level* area of the construct, while leaving those "nested" within the *body* area to function at the level of their respective expression or statement. Here, changes to these *top-level* dependencies will trigger a block-level update.
-
-For example:
-
-With each construct below, an update to a data dependency will cause the respective construct to automatically re-evaluate, thus getting the relevant branch of the construct re-run:
+For control structures - conditionals and loops, we get equivalent behaviour with any referenced states that appear at the *top-level* area of the construct:
 
 ```js
-// "testExpr" being the data dependency in this case
+// "testExpr" being the referenced state in this case
 if (testExpr) {
   // Consequent branch
 } else {
@@ -59,7 +74,7 @@ if (testExpr) {
 ```
 
 ```js
-// "testExpr", "case1" and "case2" being the data dependencies in this case
+// "testExpr", "case1" and "case2" being the referenced states in this case
 switch(testExpr) {
   case case1:
     // Branch 1
@@ -70,10 +85,12 @@ switch(testExpr) {
 }
 ```
 
+Above, an update to a referenced state will cause the given construct to automatically re-evaluate and get the relevant branch of the construct re-run:
+
 <details><summary>More examples</summary>
 
 ```js
-// "var1" and "var2" being the data dependencies in this case
+// "var1" and "var2" being the referenced states in this case
 if (var1 && var2) {
   // Consequent branch
 } else {
@@ -82,7 +99,7 @@ if (var1 && var2) {
 ```
 
 ```js
-// "var1" and "var2" being the data dependencies in this case
+// "var1" and "var2" being the referenced states in this case
 switch(var1) {
   case 100:
     // Branch 1
@@ -95,38 +112,38 @@ switch(var1) {
 
 </details>
 
-And in the case of loops, for each instruction below, an update to a data dependency will cause the respective construct to automatically re-evaluate, thus getting the loop re-run:
+In the case of loops, an update to a referenced state will cause the given loop to rerun:
 
 ```js
-// "testExpr" being the data dependency in this case
+// "testExpr" being the referenced state in this case
 while(testExpr) {
   // Body
 }
 ```
 
 ```js
-// "testExpr" being the data dependency in this case
+// "testExpr" being the referenced state in this case
 do {
   // Body
 } while(testExpr);
 ```
 
 ```js
-// "testExpr" being the data dependency in this case
+// "testExpr" being the referenced state in this case
 for ( /*initExpr*/; testExpr; /*updateExpr*/) {
   // Body
 }
 ```
 
 ```js
-// "iteratee" being the data dependency in this case
+// "iteratee" being the referenced state in this case
 for (let val of iteratee) {
   // Body
 }
 ```
 
 ```js
-// "iteratee" being the data dependency in this case
+// "iteratee" being the referenced state in this case
 for (let key in iteratee) {
   // Body
 }
@@ -135,21 +152,21 @@ for (let key in iteratee) {
 <details><summary>More examples</summary>
 
 ```js
-// "var1" and "var2" being the data dependencies in this case
+// "var1" and "var2" being the referenced states in this case
 for (let count = var1; count < var2; count++) {
   // Body
 }
 ```
 
 ```js
-// "var1" and "var2" being the data dependencies in this case
+// "var1" and "var2" being the referenced states in this case
 for (const val of [var1, var2]) {
   // Body
 }
 ```
 
 ```js
-// "var1" being the data dependency in this case
+// "var1" being the referenced state in this case
 for (const key in var1) {
   // Body
 }
@@ -159,7 +176,22 @@ for (const key in var1) {
 
 ### ...with Nested Control Structures
 
-Here, nested control structures simply follow the same behaviour as every other expression or statement nested within a block: being their own independent unit of reactivity!
+Generally, the body of any control structure is an independent field of reactivity; every expression in there will function independently:
+
+```js
+// "testExpr" being the referenced state in this case
+if (testExpr) {
+  // Consequent branch
+  console.log(var1);
+} else {
+  // Alternate branch
+  console.log(var2);
+}
+```
+
+Above, the nested `console.log()` expressions will react to their own dependency independently, but of course, depending on whether their containing branch is active,
+
+Nested control structures simply follow the same behaviour as every other expression or statement nested within a block: being their own independent unit of reactivity!
 
 For example:
 
@@ -197,7 +229,7 @@ if (testExpr1) {
 
 ## Sensitivity
 
-Generally, reactivity is based on changes happening on data dependencies, with each given dependency seen as *one* unit of change, regardless of data type or structure! For example, given the following data structure:
+Generally, reactivity is based on changes happening on referenced states, with each given dependency seen as *one* unit of change, regardless of data type or structure! For example, given the following data structure:
 
 ```js
 let document = { head: {}, body: {} };
@@ -263,7 +295,7 @@ let prop3Alias = object.prop3;
 
 ### ...with Iterators
 
-While the `for ... of` and `for ... in` loops can already auto-restart on a "data-dependency" update of given *iteratee*, they are additionaly sensitive to *in-place* mutations (additions and removals) on said *iteratee* and will *statically* reflect those! This lets us have "live" lists and all sorts of possibilities around that!
+While the `for ... of` and `for ... in` loops can already auto-restart on a referenced state's update, they are additionaly sensitive to *in-place* mutations (additions and removals) on said referenced state and will *statically* reflect those changes! This lets us have "live" lists and all sorts of possibilities around that!
 
 Below, subsequent additions to `items` are reflected (as new "rounds") without restarting the loop:
 
