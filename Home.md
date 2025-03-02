@@ -23,11 +23,11 @@ amount = 10;
 console.log(amount);
 ```
 
-It is on these intructions that reactivity is based in Quantum programs! 
+It is on this concept of state and intructions that reactivity is based in Quantum programs! 
 
-Here, the instructions that depend on a certain state, e.g. the `console.log()` expression above, stay "sensitive" to said dependency with a view to "reflecting" any percieved change!
+Here, the instructions that depend on a certain state, e.g. the `console.log()` expression above, stay "sensitive" to changes in said state with a view to "reflecting" said changes!
 
-For some more examples:
+For example:
 
 In each case below, an update to a referenced state will trigger a "reflection":
 
