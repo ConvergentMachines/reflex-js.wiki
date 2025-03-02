@@ -29,7 +29,7 @@ Here, the expressions (or, technically, instructions) that depend on certain sta
 
 For example:
 
-In each case below, referenced state is automatically tracked by given expression and any update to said state causes it to reevaluate:
+In each case below, referenced state is implicitly tracked by given expression and any update to said state causes it to reevaluate:
 
 ```js
 // "var1" and "var2" being the referenced states in this case
