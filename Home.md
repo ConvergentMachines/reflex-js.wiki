@@ -33,7 +33,7 @@ In each case below, an update to a referenced state will trigger a "reflection":
 
 ```js
 // "var1" and "var2" being the referenced states in this case
-// and "var3" being the end state and a new state declaration
+// and "var3" being a new state declaration
 let var3 = var1 + var2;
 ```
 
@@ -44,25 +44,26 @@ console.log(var1, var2);
 
 ```js
 // "var1" and "var2" being the referenced states in this case
-// and "var3" getting updated
+// and "var3" having a state update
 var3 = new Component(var1, var2);
 ```
 
 ```js
 // "var1" and "var2" being the referenced states in this case
+// and "var1.prop" having a state update
 var1.prop = 2;
 delete var2.prop;
 ```
 
 ```js
 // "var1" and "var2" being the referenced states in this case
-// and "var3" getting updated
+// and "var3" having a state update
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
 ### ...with Control Structures
 
-For control structures - conditionals and loops, we get equivalent behaviour with any referenced states that appear at the *top-level* area of the construct:
+For control structures - conditionals and loops - we get equivalent behaviour with any referenced states that appear at the *top-level* area of the construct:
 
 ```js
 // "testExpr" being the referenced state in this case
@@ -85,7 +86,7 @@ switch(testExpr) {
 }
 ```
 
-Above, an update to a referenced state will cause the given construct to automatically re-evaluate and get the relevant branch of the construct re-run:
+Above, an update to a referenced state will cause the given construct to automatically re-evaluate and the relevant branch of the construct ends up being re-run:
 
 <details><summary>More examples</summary>
 
@@ -112,7 +113,7 @@ switch(var1) {
 
 </details>
 
-In the case of loops, an update to a referenced state will cause the given loop to rerun:
+In the case of loops, an update to a referenced state will cause the given loop to re-run:
 
 ```js
 // "testExpr" being the referenced state in this case
@@ -189,13 +190,13 @@ if (testExpr) {
 }
 ```
 
-Above, the nested `console.log()` expressions will react to their own dependency independently, but of course, depending on whether their containing branch is active,
+Above, the nested `console.log()` expressions will react to their own dependency independently, but of course, depending on whether their containing branch is active.
 
-Nested control structures simply follow the same behaviour as every other expression or statement nested within a block: being their own independent unit of reactivity!
+Nested control structures simply follow the same behaviour as above: functioning as an independent unit of reactivity!
 
 For example:
 
-Being itself a statement nested within a block, the child "if" construct below will function independently - but this time, for as long as that containing branch in the overall hierarchy remains active:
+Being itself a statement nested within a block, the child "if" construct below will function independently - but this time, for as long as its containing branch is active:
 
 ```js
 // Parent construct
