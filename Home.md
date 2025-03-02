@@ -4,7 +4,7 @@
 
 ## Reactivity
 
-Imperative programs are a set of instructions that "act" on program state - with some of those declaring said state, some modifying it, and some consuming said state!
+Imperative programs are a set of instructions that "act" on program state - with some of those instructions declaring said state, some modifying it, and some consuming said state!
 
 Examples:
 
