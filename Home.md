@@ -29,7 +29,7 @@ Here, the expressions (or, technically, instructions) that depend on certain sta
 
 For example:
 
-In each case below, referenced state is automatically tracked by given expression and Amy update to said state is immediately reflected:
+In each case below, referenced state is automatically tracked by given expression and any update to said state causes it to reevaluate:
 
 ```js
 // "var1" and "var2" being the referenced states in this case
@@ -50,7 +50,7 @@ var3 = new Component(var1, var2);
 
 ```js
 // "var1" and "var2" being the referenced states in this case
-// and "var1.prop" having a state update
+// and "var1.prop" and "var2.prop" having a state update
 var1.prop = 2;
 delete var2.prop;
 ```
