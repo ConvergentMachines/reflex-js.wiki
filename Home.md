@@ -30,32 +30,32 @@ Here, each expression (or, technically, instruction) that depends on certain sta
 This is what happens in each case below:
 
 ```js
-// "var1" and "var2" being the referenced states in this case
-// and "var3" being a new state declaration after reevaluation
+// "var1" and "var2" being the references to state in this case
+// and "var3" being a new state declaration after execution
 let var3 = var1 + var2;
 ```
 
 ```js
-// "var1" and "var2" being the referenced states in this case
+// "var1" and "var2" being the references to state in this case
 console.log(var1, var2);
 ```
 
 ```js
-// "var1" and "var2" being the referenced states in this case
-// and "var3" having state update after reevaluation
+// "var1" and "var2" being the references to state in this case
+// and "var3" having state update after execution
 var3 = new Component(var1, var2);
 ```
 
 ```js
-// "var1" and "var2" being the referenced states in this case
-// and "var1.prop" and "var2.prop" having state update after reevaluation
+// "var1" and "var2" being the references to state in this case
+// and "var1.prop" and "var2.prop" having state update after execution
 var1.prop = 2;
 delete var2.prop;
 ```
 
 ```js
-// "var1" and "var2" being the referenced states in this case
-// and "var3" having state update after reevaluation
+// "var1" and "var2" being the references to state in this case
+// and "var3" having state update after execution
 var3 = { prop1: var1, [var2]: 0 };
 ```
 
@@ -64,7 +64,7 @@ var3 = { prop1: var1, [var2]: 0 };
 For control structures - conditionals and loops - reactivity is based on references made at the *top-level* area of the construct:
 
 ```js
-// "testExpr" being the referenced state in this case
+// "testExpr" being the reference to state in this case
 if (testExpr) {
   // Consequent branch
 } else {
@@ -73,7 +73,7 @@ if (testExpr) {
 ```
 
 ```js
-// "testExpr", "case1" and "case2" being the referenced states in this case
+// "testExpr", "case1" and "case2" being the references to state in this case
 switch(testExpr) {
   case case1:
     // Branch 1
@@ -89,7 +89,7 @@ Above, referenced state is implicitly tracked and any update to said state cause
 <details><summary>More examples</summary>
 
 ```js
-// "var1" and "var2" being the referenced states in this case
+// "var1" and "var2" being the references to state in this case
 if (var1 && var2) {
   // Consequent branch
 } else {
@@ -98,7 +98,7 @@ if (var1 && var2) {
 ```
 
 ```js
-// "var1" and "var2" being the referenced states in this case
+// "var1" and "var2" being the references to state in this case
 switch(var1) {
   case 100:
     // Branch 1
@@ -111,38 +111,38 @@ switch(var1) {
 
 </details>
 
-In the case of loops, any update to a referenced state causes the given loop to re-run:
+In the case of loops, any update to referenced state causes the given loop to re-run:
 
 ```js
-// "testExpr" being the referenced state in this case
+// "testExpr" being the reference to state in this case
 while(testExpr) {
   // Body
 }
 ```
 
 ```js
-// "testExpr" being the referenced state in this case
+// "testExpr" being the reference to state in this case
 do {
   // Body
 } while(testExpr);
 ```
 
 ```js
-// "testExpr" being the referenced state in this case
+// "testExpr" being the reference to state in this case
 for ( /*initExpr*/; testExpr; /*updateExpr*/) {
   // Body
 }
 ```
 
 ```js
-// "iteratee" being the referenced state in this case
+// "iteratee" being the reference to state in this case
 for (let val of iteratee) {
   // Body
 }
 ```
 
 ```js
-// "iteratee" being the referenced state in this case
+// "iteratee" being the reference to state in this case
 for (let key in iteratee) {
   // Body
 }
@@ -151,21 +151,21 @@ for (let key in iteratee) {
 <details><summary>More examples</summary>
 
 ```js
-// "var1" and "var2" being the referenced states in this case
+// "var1" and "var2" being the references to state in this case
 for (let count = var1; count < var2; count++) {
   // Body
 }
 ```
 
 ```js
-// "var1" and "var2" being the referenced states in this case
+// "var1" and "var2" being the references to state in this case
 for (const val of [var1, var2]) {
   // Body
 }
 ```
 
 ```js
-// "var1" being the referenced state in this case
+// "var1" being the reference to state in this case
 for (const key in var1) {
   // Body
 }
@@ -178,7 +178,7 @@ for (const key in var1) {
 Generally, the body of any control structure is an independent field of reactivity; every expression in there functions independently:
 
 ```js
-// "testExpr" being the referenced state in this case
+// "testExpr" being the reference to state in this case
 if (testExpr) {
   // Consequent branch
   console.log(var1);
