@@ -23,9 +23,9 @@ amount = 10;
 console.log(amount);
 ```
 
-It is on this concept of state and instructions, and how they interact, that reactivity works in Quantum programs! 
+It is on this concept of state and instructions, and their interaction, that reactivity works in Quantum programs! 
 
-Here, the expressions (or, technically, instructions) that depend on certain state, e.g. the `console.log()` expression above, implicitly track said state and any update to said state causes it to reevaluate!
+Here, the expressions (or, technically, instructions) that depend on certain state, e.g. the `console.log()` expression above, implicitly track said state, and any update to said state causes it to re-run!
 
 This is what happens in each case below:
 
@@ -188,9 +188,9 @@ if (testExpr) {
 }
 ```
 
-Above, the nested `console.log()` expressions will react to their own dependency independently, but of course, depending on whether their containing branch is active.
+Above, the nested `console.log()` expressions will track their own state and react to changes independently, but of course, depending on whether their containing branch is active or inert.
 
-Nested control structures simply follow the same behaviour as above: functioning as an independent unit of reactivity!
+Nested control structures simply follow the same behaviour as above: tracking their own state and reacting to changes independently!
 
 For example:
 
@@ -228,75 +228,102 @@ if (testExpr1) {
 
 ## Sensitivity
 
-Generally, reactivity is based on changes happening on referenced states, with each given dependency seen as *one* unit of change, regardless of data type or structure! For example, given the following data structure:
+Generally, reactivity happens when tracked state changes! For data structures like the below, tracking is depth-capable.
 
 ```js
 let document = { head: {}, body: {} };
 ```
 
-the reference to `document` below would be seen in terms of *value*, not of *structure*, and so, we stay sensitive to the `document` variable itself, not its properties:
-
 ```js
 console.log(document);
-```
-
-while for the reference to `document.body` below, we know to stay sensitive to both the `document` variable itself and the referenced `body` property, but not properties of `body`:
-
-```js
 console.log(document.body);
 ```
 
-But, what about certain language constructs that work with given value in terms of *structure*? It becomes necessary here to be *structure-sensitive*. 
+Above, both expressions will track the referenced value, `document`, and will respond if replaced:
+
+```js
+document = {};
+```
+
+but the second expression will also track the path `document.body`, and will respond if updated:
+
+```js
+document.body = {};
+```
 
 ### ...with Destructuring Assignments
 
-Whereas destructuring assignments may appear as though seeing their right-hand side in terms of *value*, the runtime correctly understands them as syntax sugars for multiple path mappings to local variables, and thus works with given value at the granularity of said paths.
+JavaScript has exciting syntax sugars for working with data structures. For example, while we have written `console.log(document.body)` above, we could also say:
 
-Thus, in the declaration below, a change to the path `object.prop2`, for example, is reflected only by the `prop2` subset of the declaration, and no re-evaluation ever happens to the whole statement:
+```js
+let { body } = document;
+console.log(body);
+```
+
+Now reactivity should work the same in cases like this!
+
+But there's more: destructuring assignments could also take more complex forms, like:
 
 ```js
 let { prop1, prop2, prop3: prop3Alias } = object;
+
+console.log(prop1);
+console.log(prop2);
+console.log(prop3Alias);
 ```
 
-Thus, generally, destructuring assignments are as reactively granular as their standalone equivalents:
+This time, reactivity should not only work the same but also retain its granularity; i.e. a single property change should be reflected independently of the rest!
+
+Thus, in Quantum JS, the above is as reactively granular as its standalone equivalent below:
 
 ```js
 let prop1 = object.prop1;
 let prop2 = object.prop2;
 let prop3Alias = object.prop3;
+
+console.log(prop1);
+console.log(prop2);
+console.log(prop3Alias);
 ```
 
 ### ...with Rest Assignments
 
-Whereas "rest" assignments may appear as regular variable assignments, the runtime correctly understands them as syntax sugars for a *map* of an object (or portion of said object) and manages the relationship at the property level.
+Extending the previous, the runtime correctly understands the intent with rest assignments and correctly offers the same level of granularity as with their regular syntax equivalents.
 
-Here, *rest* elements are implemented, not in terms of a one-time copy of given portion of object, but in terms of a "live" map of said portion of object, such that below, an update to `object.prop3` is still automatically reflected by the indirect target variable `prop3Alias`:
+Below, an update to `object.prop3` is still independently reflected by the indirect target variable `prop3Alias`:
 
 ```js
 let { prop1, ...rest } = object;
 let prop2 = rest.prop2;
 let prop3Alias = rest.prop3;
+
+console.log(prop1);
+console.log(prop2);
+console.log(prop3Alias);
 ```
 
-In fact, as `object` eventually gets new properties, `rest` also has same, and we as well have reactivity in tact with something like:
+Actually, the `rest` variable is held "live", such that as `object` eventually gets new properties, `rest` also has same, and we as well have reactivity in tact with something like:
 
 ```js
-let prop4 = rest.prop4;
+console.log(rest.prop4);
 ```
 
-So, generally, *rest* elements are as reactively transparent as their direct equivalents:
-
 ```js
-let prop1 = object.prop1;
-let prop2 = object.prop2;
-let prop3Alias = object.prop3;
+object.prop4 = 'Tada';
+// Reflected above
 ```
 
 ### ...with Iterators
 
-While the `for ... of` and `for ... in` loops can already auto-restart on a referenced state's update, they are additionaly sensitive to *in-place* mutations (additions and removals) on said referenced state and will *statically* reflect those changes! This lets us have "live" lists and all sorts of possibilities around that!
+By default, and as seen earlier, the `for ... of` and `for ... in` iterators will re-run from the beginning on an update to *iteratee*:
 
-Below, subsequent additions to `items` are reflected (as new "rounds") without restarting the loop:
+```js
+for (let value of iteratee) {
+  // Body
+}
+```
+
+But they are also additionaly sensitive to *in-place* additions and removals on given *iteratee* and will *incrementally* reflect those changes without restarting! This lets us have "live" lists:
 
 ```js
 let items = [ 'one', 'two', 'three' ];
@@ -304,6 +331,9 @@ for (let item of items) {
   console.log(item);
 }
 ```
+
+Now, subsequent additions to `items` are reflected incrementally without restarting the loop:
+
 
 ```js
 items.push('four');
@@ -400,7 +430,7 @@ delete $object.five;
 
 Unlike traditional reactive systems that follow an event-based update model, Quantum programs follow a *linear, control-flow-based* update model!
 
-In the former, updates are broadcast as events to arbitrary callback locations:
+In the former, updates are broadcast as events to arbitrary listeners:
 
 ```js
 import { createSignal, createEffect } from 'solid-js';
