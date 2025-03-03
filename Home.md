@@ -25,7 +25,7 @@ console.log(amount);
 
 It is on this concept of state and instructions, and their interaction, that reactivity works in Quantum programs! 
 
-Here, the expressions (or, technically, instructions, e.g. the `console.log()` expression above) that depend on certain state implicitly track said state, and any update to said state causes it to re-run!
+Here, each expression (or, technically, instruction) that depends on certain state (as with the `console.log()` expression above) implicitly tracks said state, and any update to said state causes it to re-run.
 
 This is what happens in each case below:
 
