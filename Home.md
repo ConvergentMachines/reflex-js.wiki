@@ -178,12 +178,13 @@ for (const key in var1) {
 Generally, the body of any control structure is an independent field of reactivity; every expression in there functions independently:
 
 ```js
-// "testExpr" being the reference to state in this case
 if (testExpr) {
   // Consequent branch
+  // The following expression will react independently to its own observed changes
   console.log(var1);
 } else {
   // Alternate branch
+  // The following expression will react independently to its own observed changes
   console.log(var2);
 }
 ```
@@ -202,7 +203,7 @@ if (testExpr1) {
   // Consequent branch
 } else {
   // Alternate branch
-  // Child construct
+  // Child construct (which will react independently to its own observed changes)
   if (testExpr2) {
     // Consequent branch
   } else {
@@ -245,22 +246,24 @@ Above, both expressions will track the referenced value, `document`, and will re
 document = {};
 ```
 
-but the second expression will also track the path `document.body`, and will respond if updated:
+but the second expression will also track the `body` property, and will respond if updated:
 
 ```js
 document.body = {};
 ```
 
+And the same idea holds for deeper references.
+
 ### ...with Destructuring Assignments
 
-JavaScript has exciting syntax sugars for working with data structures. For example, while we have written `console.log(document.body)` above, we could also say:
+JavaScript has exciting syntax sugars for working with data structures. For example, while we have written `console.log(document.body)` above, we could also write:
 
 ```js
 let { body } = document;
 console.log(body);
 ```
 
-Now reactivity should work the same in cases like this!
+Now reactivity should work the same in this case too!
 
 But there's more: destructuring assignments could also take more complex forms, like:
 
@@ -302,7 +305,7 @@ console.log(prop2);
 console.log(prop3Alias);
 ```
 
-Actually, the `rest` variable is held "live", such that as `object` eventually gets new properties, `rest` also has same, and we as well have reactivity in tact with something like:
+Actually, the `rest` variable is held "live", such that as `object` eventually gets new properties, `rest` also has same, such that we as well have reactivity in tact with something like:
 
 ```js
 console.log(rest.prop4);
@@ -332,13 +335,12 @@ for (let item of items) {
 }
 ```
 
-Now, subsequent additions to `items` are reflected incrementally without restarting the loop:
-
-
 ```js
 items.push('four');
 items.push('five', 'six');
 ```
+
+Above, subsequent additions to `items` are reflected incrementally without restarting the loop:
 
 <details><summary>And any deletions from `items` will also automatically be reflected</summary>
 
