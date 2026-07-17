@@ -1,6 +1,8 @@
-# Inside a Quantum Program (How It Works!)
+# Inside a Live Program (How It Works!)
 
 > This is documentation for Quantum JS v3.x. (Looking for [v2.x](https://github.com/webqit/reflex-functions/wiki/v2.x)?)
+>
+> Quantum JS has been renamed to UseLive. But note that the name may not yet reflect across the entire documentation surface.
 
 ## Reactivity
 
